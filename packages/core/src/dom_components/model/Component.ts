@@ -98,7 +98,7 @@ export const keySymbol = '__symbol';
 export const keySymbolOvrd = '__symbol_ovrd';
 
 // Attributes containing references (space separated list) to element IDs
-const idRefAttributes = [
+export const idRefAttributes = [
   'for',
   'form',
   'list',
@@ -2135,7 +2135,7 @@ export default class Component extends StyleableModel<ComponentProperties> {
     if (!Object.keys(idMap).length) return;
 
     pairs.forEach(([, to]) => {
-      const attrs = to.get('attributes') || {};
+      const attrs = to.getAttributes({ skipResolve: true, noClass: true, noStyle: true });
       let updated: ObjectAny | undefined;
       idRefAttributes.forEach((name) => {
         const value = attrs[name];

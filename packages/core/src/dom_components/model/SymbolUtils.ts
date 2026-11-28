@@ -1,5 +1,5 @@
-import { isArray, isString, keys } from 'underscore';
-import Component, { keySymbol, keySymbolOvrd, keySymbols } from './Component';
+import { has, isArray, isString, keys } from 'underscore';
+import Component, { idRefAttributes, keySymbol, keySymbolOvrd, keySymbols } from './Component';
 import { SymbolToUpOptions } from './types';
 import { isEmptyObj } from '../../utils/mixins';
 import Components from './Components';
@@ -148,9 +148,28 @@ export const updateSymbolProps = (symbol: Component, opts: SymbolToUpOptions = {
     // Update child symbols
     toUpdate.forEach((child) => {
       const propsToUpdate = filterPropertiesForPropagation(resolvedProps, child);
+      if (propsToUpdate.attributes) {
+        propsToUpdate.attributes = preserveUnchangedIdRefs(symbol, child, propsToUpdate.attributes);
+      }
       child.set(propsToUpdate, { fromInstance: symbol, ...opts });
     });
   }
+};
+
+const preserveUnchangedIdRefs = (source: Component, target: Component, attributes: Record<string, any>) => {
+  const previous = source.previous('attributes') || {};
+  const current = source.get('attributes') || {};
+  const targetAttrs = target.getAttributes({ skipResolve: true, noClass: true, noStyle: true });
+  const result = { ...attributes };
+
+  // Unrelated attribute edits must not replace references to this instance's own IDs.
+  idRefAttributes.forEach((name) => {
+    if (current[name] !== previous[name]) return;
+    if (has(targetAttrs, name)) result[name] = targetAttrs[name];
+    else delete result[name];
+  });
+
+  return result;
 };
 
 const cleanChangedProperties = (changed: Record<string, any>): void => {

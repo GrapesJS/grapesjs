@@ -1,6 +1,7 @@
 import Editor from '../../../../src/editor';
 import Component, { keySymbol, keySymbols } from '../../../../src/dom_components/model/Component';
 import { isSymbolNested } from '../../../../src/dom_components/model/SymbolUtils';
+import { DataVariableType } from '../../../../src/data_sources/model/DataVariable';
 
 describe('Symbols', () => {
   let editor: Editor;
@@ -236,6 +237,71 @@ describe('Symbols', () => {
       expect(getLabel(comp).getAttributes().for).toBe(originalFor);
       expect(getLabel(comp).getAttributes().for).toBe(getInput(comp).getAttributes().id);
     });
+
+    test.each(['instance', 'main', 'duplicate'] as const)(
+      'Unrelated attribute edits from the %s preserve each relative’s ID references',
+      (origin) => {
+        const comp = wrapper.append(idRefComp)[0];
+        const main = createSymbol(comp);
+        const dup = duplicate(comp);
+        const trees = { instance: comp, main, duplicate: dup };
+        const label = getLabel(trees[origin]);
+
+        label.addAttributes({ title: 'Updated title' });
+        label.addAttributes({ 'data-label': 'Name' });
+
+        Object.values(trees).forEach((tree) => {
+          const attrs = getLabel(tree).getAttributes();
+          const inputId = getInput(tree).getId();
+          expect(attrs.title).toBe('Updated title');
+          expect(attrs['data-label']).toBe('Name');
+          expect(attrs.for).toBe(inputId);
+          expect(attrs['aria-describedby']).toBe(`${inputId} hint`);
+        });
+      },
+    );
+
+    test('Explicit external reference changes and removals still propagate', () => {
+      const comp = wrapper.append(idRefComp)[0];
+      const main = createSymbol(comp);
+      const dup = duplicate(comp);
+      const trees = [comp, main, dup];
+
+      getLabel(main).addAttributes({ for: 'external' });
+      trees.forEach((tree) => expect(getLabel(tree).getAttributes().for).toBe('external'));
+
+      getLabel(main).removeAttributes('for');
+      trees.forEach((tree) => {
+        const attrs = getLabel(tree).getAttributes();
+        expect(attrs.for).toBeUndefined();
+        expect(attrs['aria-describedby']).toBe(`${getInput(tree).getId()} hint`);
+      });
+    });
+
+    test.each(['clone', 'symbol', 'duplicate'] as const)(
+      'Retargeting references during %s preserves unrelated attribute bindings',
+      (operation) => {
+        editor.DataSources.add({ id: 'labels', records: [{ id: 'name', title: 'Original' }] });
+        const binding = { type: DataVariableType, path: 'labels.name.title' };
+        const comp = wrapper.append({
+          components: [
+            { tagName: 'input', attributes: { id: 'field' } },
+            { tagName: 'label', attributes: { for: 'field', title: binding } },
+          ],
+        })[0];
+        if (operation === 'duplicate') createSymbol(comp);
+        const cloned = operation === 'symbol' ? createSymbol(comp) : comp.clone();
+        const label = getLabel(cloned);
+
+        expect(label.getAttributes().for).toBe(getInput(cloned).getId());
+        expect(label.getAttributes({ skipResolve: true }).title).toEqual(binding);
+        expect(label.toJSON().attributes!.title).toEqual(binding);
+
+        editor.DataSources.setValue('labels.name.title', 'Updated');
+        expect(getLabel(comp).getAttributes().title).toBe('Updated');
+        expect(label.getAttributes().title).toBe('Updated');
+      },
+    );
 
     test('References to elements outside of the cloned tree are not changed', () => {
       const outside = wrapper.append('<input id="outside"/>')[0];
