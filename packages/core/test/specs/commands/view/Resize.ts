@@ -238,6 +238,98 @@ describe('Resize command', () => {
       expect(component.getStyle()).toMatchObject({ width: '420px', height: '60px', left: '450px', top: '150px' });
     });
 
+    describe.each([false, true])('class dimensions (avoidInlineStyle: %s)', (avoidInlineStyle) => {
+      const setupClassDimensions = ({
+        width = '42%',
+        height = '12%',
+        componentStyle = {} as Record<string, string>,
+      } = {}) => {
+        const result = setup({
+          className: 'shared-box',
+          avoidInlineStyle,
+          transform: 'none',
+          ratioX: 0,
+          ratioY: 0,
+        });
+        const { editor, component, el } = result;
+        const sharedStyle = { width, height };
+        const sharedRule = editor.Css.setRule('.shared-box', sharedStyle);
+        const [other] = component.parent()!.append({ classes: ['shared-box'] });
+        component.setStyle({ position: 'absolute', left: '450px', top: '150px', ...componentStyle });
+        Object.defineProperty(el.offsetParent!, 'offsetHeight', { value: 500 });
+
+        // JSDOM has no layout engine. Browsers resolve percentage and auto sizes to used pixels.
+        const readComputedStyle = window.getComputedStyle.bind(window);
+        jest.spyOn(window, 'getComputedStyle').mockImplementation((target) => {
+          const style = readComputedStyle(target);
+          if (target === el) {
+            style.width = '420px';
+            style.height = '60px';
+            style.position = 'absolute';
+            style.transform = 'none';
+          }
+          return style;
+        });
+        jest.mocked(editor.Canvas.getCanvasView().getElementPos).mockImplementation((target) => {
+          const rect =
+            target === el
+              ? { left: 550, top: 230, width: 420, height: 60 }
+              : { left: 100, top: 80, width: 1000, height: 500 };
+          return { ...rect, zoom: 1, rect };
+        });
+
+        return { ...result, sharedRule, sharedStyle, other };
+      };
+
+      test('preserves percentage dimensions without changing the shared class', () => {
+        const { component, resize, sharedRule, sharedStyle, other } = setupClassDimensions();
+        resize('br', 50, 20, true);
+
+        expect(component.getStyle()).toMatchObject({ width: '47%', height: '16%' });
+        expect(sharedRule.getStyle()).toEqual(sharedStyle);
+        expect(other.getStyle()).toEqual({});
+      });
+
+      test.each(['width', 'height'] as const)('preserves class-defined auto %s when requested', (dimension) => {
+        const { component, resize, sharedRule, sharedStyle } = setupClassDimensions({ [dimension]: 'auto' });
+        resizer.setOptions({ keepAutoWidth: dimension === 'width', keepAutoHeight: dimension === 'height' });
+        resize('br', 50, 20, true);
+
+        expect(component.getStyle()).toMatchObject({
+          width: dimension === 'width' ? 'auto' : '47%',
+          height: dimension === 'height' ? 'auto' : '16%',
+        });
+        expect(sharedRule.getStyle()).toEqual(sharedStyle);
+      });
+
+      test('prefers component dimensions over class dimensions', () => {
+        const { component, resize } = setupClassDimensions({
+          width: 'auto',
+          height: 'auto',
+          componentStyle: { width: '420px', height: '60px' },
+        });
+        resizer.setOptions({ keepAutoWidth: true, keepAutoHeight: true });
+        resize('br', 50, 20, true);
+
+        expect(component.getStyle()).toMatchObject({ width: '470px', height: '80px' });
+      });
+
+      test('undoes and redoes the component override without changing the class', () => {
+        const { editor, component, resize, sharedRule, sharedStyle } = setupClassDimensions();
+        const originalStyle = component.getStyle();
+        editor.UndoManager.clear();
+        resize('br', 50, 20, true);
+
+        expect(component.getStyle()).toMatchObject({ width: '47%', height: '16%' });
+        editor.UndoManager.undo();
+        expect(component.getStyle()).toEqual(originalStyle);
+        expect(editor.UndoManager.hasUndo()).toBe(false);
+        editor.UndoManager.redo();
+        expect(component.getStyle()).toMatchObject({ width: '47%', height: '16%' });
+        expect(sharedRule.getStyle()).toEqual(sharedStyle);
+      });
+    });
+
     test.each([{ skipPositionUpdate: true }, { dragMode: '' }] as const)(
       'respects position update options %j',
       (options) => {

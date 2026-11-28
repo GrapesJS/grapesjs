@@ -166,11 +166,16 @@ export default class CommandResize extends CommandAbstract<
         const { el, config, resizer } = opts;
         const { keyHeight, keyWidth, currentUnit, keepAutoHeight, keepAutoWidth } = config;
         toggleBodyClass('add', ev, opts);
+        const inAbsoluteMode = em.inAbsoluteMode(component);
         modelToStyle = em.Styles.getModelToStyle(component, {
-          useClasses: em.inAbsoluteMode(component) ? false : undefined,
+          useClasses: inAbsoluteMode ? false : undefined,
         });
         elComputedStyle = getComputedStyle(el);
-        const modelStyle = modelToStyle.getStyle();
+        // Preserve authored class units and auto sizes when the component has no dimension of its own.
+        const classStyle = inAbsoluteMode
+          ? em.Styles.getModelToStyle(component, { useClasses: true, skipAdd: true }).getStyle()
+          : {};
+        const modelStyle = { ...classStyle, ...modelToStyle.getStyle() };
         const rectStart = { ...resizer.startDim! };
 
         let currentWidth = modelStyle[keyWidth!] as string;
