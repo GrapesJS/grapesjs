@@ -242,7 +242,7 @@ export default class PropertyComposite<T extends Record<string, any> = PropertyC
   }
 
   getSplitSeparator() {
-    return new RegExp(`${this.get('separator')}(?![^\\(]*\\))`);
+    return new RegExp(`${this.get('separator')}(?![^()]*(?:\\([^()]*\\)[^()]*)*\\))`);
   }
 
   __upProperties(p: PropertyComposite, opts: any = {}): void {
