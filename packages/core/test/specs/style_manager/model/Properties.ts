@@ -555,6 +555,14 @@ describe('StyleManager properties logic', () => {
       ]);
     });
 
+    test('Layer separator ignores separators inside nested functions', () => {
+      const value = 'linear-gradient(to right, rgba(0, 0, 0, 0.5), red), url(img.png)';
+      expect(value.split(compTypeProp.getLayerSeparator())).toEqual([
+        'linear-gradient(to right, rgba(0, 0, 0, 0.5), red)',
+        'url(img.png)',
+      ]);
+    });
+
     test('getLayersFromStyle with empty values', () => {
       expect(compTypeProp.__getLayersFromStyle({ [propTest]: '' })).toBe(null);
       expect(compTypeProp.__getLayersFromStyle({ color: 'red' })).toBe(null);
