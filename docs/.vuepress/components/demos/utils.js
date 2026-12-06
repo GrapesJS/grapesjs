@@ -39,7 +39,7 @@ var blockManager = {
     {
       id: 'image',
       label: 'Image',
-      // Select the component once dropped in canavas
+      // Select the component once dropped in canvas
       select: true,
       // You can pass components as a JSON instead of a simple HTML string,
       // in this case we also use a defined component type `image`
@@ -337,7 +337,7 @@ var panelDevicesIcons = Object.assign({}, panelDevices, {
 var gjsConfigStart = {
   // Indicate where to init the editor. It's also possible to pass an HTMLElement
   container: '#gjs',
-  // Get the content for the canvas direectly from the element
+  // Get the content for the canvas directly from the element
   // As an alternative we could use: `components: '<h1>Hello World Component!</h1>'`,
   fromElement: true,
   // Size of the editor
