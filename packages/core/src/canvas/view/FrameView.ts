@@ -7,7 +7,7 @@ import ComponentView from '../../dom_components/view/ComponentView';
 import ComponentWrapperView from '../../dom_components/view/ComponentWrapperView';
 import AutoScroller from '../../utils/AutoScroller';
 import Droppable from '../../utils/Droppable';
-import { append, appendVNodes, createCustomEvent, createEl, motionsEv, off, on } from '../../utils/dom';
+import { append, appendVNodes, createCustomEvent, createEl, motionsEv, nonceAttr, off, on } from '../../utils/dom';
 import { hasDnd, setViewEl } from '../../utils/mixins';
 import Canvas from '../model/Canvas';
 import Frame from '../model/Frame';
@@ -302,6 +302,7 @@ export default class FrameView extends ModuleView<Frame, HTMLIFrameElement> {
 
     el.onload = () => {
       const { frameContent } = this.config;
+      this.inheritTrustedTypesPolicy();
       if (frameContent) {
         const doc = this.getDoc();
         doc.open();
@@ -314,6 +315,23 @@ export default class FrameView extends ModuleView<Frame, HTMLIFrameElement> {
       this.renderHead();
       appendScript([...canvas.get('scripts')]);
     };
+  }
+
+  /**
+   * The frame is a separate realm: with `require-trusted-types-for 'script'` inherited from the page,
+   * every HTML string written into it throws unless the frame has a default policy of its own.
+   * Delegate to the page's default policy, so the frame accepts exactly what the page accepts.
+   */
+  inheritTrustedTypesPolicy() {
+    const hostPolicy = (window as any).trustedTypes?.defaultPolicy;
+    const frameTT = (this.getWindow() as any).trustedTypes;
+    if (!hostPolicy || !frameTT || frameTT.defaultPolicy) return;
+
+    frameTT.createPolicy('default', {
+      createHTML: (input: string, ...args: any[]) => hostPolicy.createHTML(input, ...args).toString(),
+      createScript: (input: string, ...args: any[]) => hostPolicy.createScript(input, ...args).toString(),
+      createScriptURL: (input: string, ...args: any[]) => hostPolicy.createScriptURL(input, ...args).toString(),
+    });
   }
 
   renderStyles(opts: any = {}) {
@@ -378,7 +396,7 @@ export default class FrameView extends ModuleView<Frame, HTMLIFrameElement> {
 
     append(
       body,
-      `<style>
+      `<style${nonceAttr(conf.cspNonce)}>
       ${conf.baseCss || config.frameStyle || ''}
 
       ${hasAutoHeight ? 'body { overflow: hidden }' : ''}

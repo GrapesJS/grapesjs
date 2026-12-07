@@ -27,7 +27,7 @@ export default class ComponentDataVariableView extends ComponentView<ComponentDa
     if (asPlainText) {
       this.el.textContent = model.getDataValue();
     } else {
-      this.el.innerHTML = model.getDataValue();
+      this.$el.html(model.getDataValue());
     }
 
     super.postRender();

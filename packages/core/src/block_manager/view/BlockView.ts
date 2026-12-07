@@ -172,15 +172,15 @@ export default class BlockView extends View<Block> {
     const clsAdd = disable ? `${className}--disable` : `${ppfx}four-color-h`;
     $el.attr(attr);
     el.className = `${cls} ${className} ${ppfx}one-bg ${clsAdd}`.trim();
-    el.innerHTML = `
+    $el.html(`
       ${media ? `<div class="${className}__media">${media}</div>` : ''}
       <div class="${className}-label">${label}</div>
-    `;
+    `);
     el.title = attr.title || el.textContent?.trim();
     el.setAttribute('draggable', `${hasDnd(em) && !disable ? true : false}`);
     // @ts-ignore
     const result = render && render({ el, model, className, prefix: ppfx });
-    if (result) el.innerHTML = result;
+    if (result) $el.html(result);
     return this;
   }
 }

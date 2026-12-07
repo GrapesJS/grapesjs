@@ -43,7 +43,7 @@ describe('Preview command', () => {
       Canvas: {
         getElement: jest.fn().mockReturnValue({
           style: {},
-          setAttribute: jest.fn(),
+          removeAttribute: jest.fn(),
         }),
       },
 

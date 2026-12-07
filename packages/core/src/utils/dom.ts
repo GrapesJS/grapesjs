@@ -19,6 +19,62 @@ const KEY_CHILD = 'children';
 
 export const motionsEv = 'transitionend oTransitionEnd transitionend webkitTransitionEnd';
 
+/** Set a CSP nonce on a `<style>` element, when one is configured */
+export const setNonce = (el: HTMLElement, nonce?: string) => nonce && (el.nonce = nonce);
+
+/** The ` nonce="…"` attribute for `<style>` markup, when a CSP nonce is configured */
+export const nonceAttr = (nonce?: string) => (nonce ? ` nonce="${nonce.replace(/"/g, '&quot;')}"` : '');
+
+/**
+ * Parse an HTML string into nodes of `doc`, applying its `style` attributes through CSSOM.
+ * A Content-Security-Policy without `'unsafe-inline'` in `style-src` blocks style attributes in markup,
+ * but not `el.style`. DOMParser's document has no CSP, so parsing there reports nothing
+ * (unlike an `innerHTML` setter, which Chrome checks against the page CSP even on an inert document).
+ */
+/** Opening markup that keeps a table fragment (`<td>`, `<tr>`…), and the element it ends up in */
+const tableContexts: Record<string, [string, string]> = {
+  td: ['<table><tbody><tr>', 'tr'],
+  th: ['<table><tbody><tr>', 'tr'],
+  tr: ['<table><tbody>', 'tbody'],
+  thead: ['<table>', 'table'],
+  tbody: ['<table>', 'table'],
+  tfoot: ['<table>', 'table'],
+  caption: ['<table>', 'table'],
+  colgroup: ['<table>', 'table'],
+};
+
+let parser: DOMParser | undefined;
+
+export const parseHtml = (html: string, doc: Document = document): ChildNode[] => {
+  if (html === '') return [];
+
+  // Fast path: without style attributes the page CSP has nothing to block
+  if (!/\sstyle\s*=/i.test(html)) {
+    const tpl = doc.createElement('template');
+    tpl.innerHTML = html;
+    return Array.from(tpl.content.childNodes).map((node) => doc.adoptNode(node));
+  }
+
+  // Table fragments are dropped outside a table, so parse them inside one
+  const tag = /^\s*<(\w+)/.exec(html)?.[1].toLowerCase() || '';
+  const [open, parent] = tableContexts[tag] || ['', 'body'];
+  const parsed = (parser ??= new DOMParser()).parseFromString(`<body>${open}${html}`, 'text/html');
+  const content = parsed.body.querySelector(parent) || parsed.body;
+  const styled = Array.from(content.querySelectorAll<HTMLElement>('[style]'), (node) => {
+    const css = node.getAttribute('style')!;
+    node.removeAttribute('style');
+    return { node, css };
+  });
+  // Copy first: adopting removes the node from the live `childNodes`
+  const nodes = Array.from(content.childNodes).map((node) => doc.adoptNode(node));
+  // After adopting: Chrome reports CSSOM writes in the template's document
+  styled.forEach(({ node, css }) => (node.style.cssText = css));
+  return nodes;
+};
+
+/** Set `style` through CSSOM: a Content-Security-Policy without `'unsafe-inline'` blocks only the attribute */
+export const setStyleAttr = (el: Element, css: string) => ((el as HTMLElement).style.cssText = css);
+
 export const isDoc = (el?: Node): el is Document => el?.nodeType === Node.DOCUMENT_NODE;
 
 /**
@@ -65,10 +121,7 @@ export const appendAtIndex = (parent: HTMLElement | DocumentFragment, child: Chi
   const at = isUndefined(index) ? total : index;
 
   if (isString(child)) {
-    // @ts-ignore
-    parent.insertAdjacentHTML('beforeEnd', child);
-    child = parent.lastChild as HTMLElement;
-    parent.removeChild(child);
+    child = parseHtml(child, parent.ownerDocument || (parent as Node as Document)).pop() as HTMLElement;
   }
 
   if (at >= total) {
@@ -82,10 +135,10 @@ export const append = (parent: HTMLElement, child: ChildHTML) => appendAtIndex(p
 
 export const createEl = (tag: string, attrs: ObjectAny = {}, child?: ChildHTML) => {
   const el = document.createElement(tag);
-  attrs && each(attrs, (value, key) => el.setAttribute(key, value));
+  attrs && each(attrs, (value, key) => (key === 'style' ? setStyleAttr(el, value) : el.setAttribute(key, value)));
 
   if (child) {
-    if (isString(child)) el.innerHTML = child;
+    if (isString(child)) el.replaceChildren(...parseHtml(child));
     else el.appendChild(child);
   }
 

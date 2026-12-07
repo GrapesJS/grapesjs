@@ -16,7 +16,7 @@ describe('PropertySelectView', () => {
   const propValue = 'test1value';
   const defValue = 'test2value';
   let options: any = [
-    { id: 'test1value', style: 'test:style' },
+    { id: 'test1value', style: 'color: red;' },
     { id: 'test2', value: 'test2value' },
   ];
 

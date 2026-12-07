@@ -4,6 +4,7 @@ import Component from '../../dom_components/model/Component';
 import EditorModel from '../../editor/model/Editor';
 import { capitalize } from '../../utils/mixins';
 import Trait from '../model/Trait';
+import { parseHtml } from '../../utils/dom';
 
 export default class TraitView extends View<Trait> {
   pfx: string;
@@ -236,7 +237,7 @@ export default class TraitView extends View<Trait> {
     }
 
     if (isString(tpl)) {
-      el.innerHTML = tpl;
+      el.replaceChildren(...parseHtml(tpl, el.ownerDocument));
       this.elInput = el.firstChild as HTMLInputElement;
     } else {
       appendInput ? el.appendChild(tpl!) : el.insertBefore(tpl!, el.firstChild);

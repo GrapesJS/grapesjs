@@ -292,6 +292,13 @@ export interface EditorConfig {
   cssIcons?: string;
 
   /**
+   * Nonce added to the `<style>` elements the editor creates (in the page and in the canvas),
+   * for a Content-Security-Policy without `'unsafe-inline'` in `style-src`.
+   * @example cspNonce: document.querySelector('meta[property=csp-nonce]')?.nonce
+   */
+  cspNonce?: string;
+
+  /**
    * Experimental: don't use.
    * Editor icons
    */
