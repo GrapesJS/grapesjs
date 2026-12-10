@@ -433,11 +433,15 @@ export default class CanvasModule extends Module<CanvasConfig> {
     const defaultTopOffset = -targetHeight;
 
     let left = !isUndefined(opts.left) ? opts.left : defaultLeftOffset;
-    const canvasLiftLimit = Math.max(-elRect.left + canvasScrollLeft, 0);
+    const canvasLeftLimit = -elRect.left + canvasScrollLeft;
+    const canvasLiftLimit = Math.max(canvasLeftLimit, 0);
     left = Math.max(left, canvasLiftLimit);
 
     const elementRightLimit = elRect.width - targetWidth;
     left = Math.min(left, elementRightLimit);
+    // If the element is narrower than the target, the previous limit might push
+    // the target out of the canvas, so the left edge of the canvas takes precedence.
+    left = Math.max(left, canvasLeftLimit);
 
     const canvasRightLimit = canvasRect.width + canvasScrollLeft - targetWidth - elRect.left;
     left = Math.min(left, canvasRightLimit);
