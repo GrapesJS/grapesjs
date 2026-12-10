@@ -34,6 +34,78 @@ describe('Canvas', () => {
     });
   });
 
+  describe('getTargetToElementFixed()', () => {
+    const toolbarWidth = 100;
+    const canvasWidth = 1000;
+    let scrollLeft: number;
+
+    // Horizontal offset of the toolbar relative to the left edge of the element
+    const getLeft = (elLeft: number, elWidth: number) => {
+      const pos = { top: 200, left: elLeft, width: elWidth, height: 20 };
+      const el = document.createElement('div');
+      const targetEl = { offsetWidth: toolbarWidth, offsetHeight: 30 } as HTMLElement;
+      const canvasOff = { top: pos.top, left: pos.left };
+      return canvas.getTargetToElementFixed(el, targetEl, { pos, canvasOff }).left;
+    };
+
+    beforeEach(() => {
+      scrollLeft = 0;
+      jest.spyOn(canvas, 'getCanvasView').mockReturnValue({
+        getCanvasScroll: () => ({ scrollTop: 0, scrollLeft }),
+        getPosition: () => ({ top: 0, left: 0, width: canvasWidth, height: 800 }),
+      } as any);
+    });
+
+    test('Toolbar is aligned to the right edge of the element if there is enough space', () => {
+      expect(getLeft(100, 300)).toBe(200);
+    });
+
+    test('Toolbar extends to the left of a narrow element away from the canvas edges', () => {
+      expect(getLeft(500, 20)).toBe(-80);
+    });
+
+    test('Toolbar stays inside the canvas for a narrow element at the left edge', () => {
+      const elLeft = 0;
+      expect(getLeft(elLeft, 20)).toBe(0);
+    });
+
+    test('Toolbar stays inside the canvas for a narrow element partially outside the left edge', () => {
+      const elLeft = -10;
+      const left = getLeft(elLeft, 20);
+      expect(left).toBe(10);
+      expect(elLeft + left).toBe(0);
+    });
+
+    test('Toolbar stays inside the canvas if the visible part of the element is narrower than the toolbar', () => {
+      const elLeft = -250;
+      const left = getLeft(elLeft, 300);
+      expect(left).toBe(250);
+      expect(elLeft + left).toBe(0);
+    });
+
+    test('Canvas scroll is considered for the left edge limit', () => {
+      scrollLeft = 300;
+      const elLeft = 300;
+      const left = getLeft(elLeft, 20);
+      expect(left).toBe(0);
+      expect(elLeft + left).toBe(scrollLeft);
+    });
+
+    test('Toolbar stays inside the canvas for a narrow element at the right edge', () => {
+      const elLeft = 980;
+      const left = getLeft(elLeft, 20);
+      expect(left).toBe(-80);
+      expect(elLeft + left + toolbarWidth).toBe(canvasWidth);
+    });
+
+    test('Toolbar stays inside the canvas for an element extending past the right edge', () => {
+      const elLeft = 800;
+      const left = getLeft(elLeft, 400);
+      expect(left).toBe(100);
+      expect(elLeft + left + toolbarWidth).toBe(canvasWidth);
+    });
+  });
+
   describe('Canvas Spots', () => {
     describe('addSpot()', () => {
       test('Add single spot', () => {
