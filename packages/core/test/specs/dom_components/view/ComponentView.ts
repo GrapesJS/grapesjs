@@ -110,7 +110,7 @@ describe('ComponentView', () => {
       color: 'red',
       float: 'left',
     });
-    expect(view.el.getAttribute('style')).toEqual('color:red;float:left;');
+    expect(view.el.getAttribute('style')).toEqual('color: red; float: left;');
   });
 
   test('Clean style', () => {

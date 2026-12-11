@@ -274,13 +274,9 @@ export const parseNode = (el: CSSStyleSheet | CSSRule) => {
  * @return {Array<Object>} Array of objects for the definition of CSSRules
  */
 export default (str: string) => {
-  const el = document.createElement('style');
-  el.innerHTML = str;
+  // A constructed sheet is not a <style> element, so a Content-Security-Policy can't block it
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(str);
 
-  // There is no .sheet before adding it to the <head>
-  document.head.appendChild(el);
-  const sheet = el.sheet;
-  document.head.removeChild(el);
-
-  return sheet ? parseNode(sheet) : [];
+  return parseNode(sheet);
 };

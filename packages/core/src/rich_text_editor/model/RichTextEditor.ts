@@ -4,7 +4,7 @@
 import { isString } from 'underscore';
 import RichTextEditorModule from '..';
 import EditorModel from '../../editor/model/Editor';
-import { getPointerEvent, off, on } from '../../utils/dom';
+import { getPointerEvent, off, on, parseHtml, createEl } from '../../utils/dom';
 import { getComponentModel } from '../../utils/mixins';
 
 export interface RichTextEditorAction {
@@ -367,19 +367,8 @@ export default class RichTextEditor {
 
     if (actionbar) {
       const { icon, attributes: attr = {} } = action;
-      const btn = document.createElement('span');
-      btn.className = this.classes.button;
+      const btn = createEl('span', { class: this.classes.button, ...attr }, icon);
       action.btn = btn;
-
-      for (let key in attr) {
-        btn.setAttribute(key, attr[key]);
-      }
-
-      if (typeof icon == 'string') {
-        btn.innerHTML = icon;
-      } else {
-        btn.appendChild(icon);
-      }
 
       actionbar.appendChild(btn);
     }
@@ -440,7 +429,7 @@ export default class RichTextEditor {
       range.deleteContents();
 
       if (isString(value)) {
-        node.innerHTML = value;
+        node.replaceChildren(...parseHtml(value, doc));
       } else if (value) {
         node.appendChild(value);
       }
