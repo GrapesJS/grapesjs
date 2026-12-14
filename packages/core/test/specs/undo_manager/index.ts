@@ -88,6 +88,59 @@ describe('Undo Manager', () => {
       expect(comp.get('content')).toBe('test2');
     });
 
+    test('Modify component property back to its default', () => {
+      const comp = wrapper.append('<div></div>')[0];
+      comp.set('draggable', false);
+      um.clear();
+
+      comp.set('draggable', true);
+      um.undo();
+      expect(comp.get('draggable')).toBe(false);
+
+      um.redo();
+      expect(comp.get('draggable')).toBe(true);
+    });
+
+    test('Clear component attributes', () => {
+      const comp = wrapper.append('<div title="test"></div>')[0];
+      um.clear();
+
+      comp.setAttributes({});
+      um.undo();
+      expect(comp.getAttributes().title).toBe('test');
+
+      um.redo();
+      expect(comp.getAttributes().title).toBeUndefined();
+    });
+
+    test('Detach symbol instance', () => {
+      const comp = wrapper.append('<div></div>')[0];
+      const main = editor.Components.addSymbol(comp)!;
+      um.clear();
+
+      editor.Components.detachSymbol(comp);
+      um.undo();
+      expect(editor.Components.getSymbolInfo(comp).main).toBe(main);
+
+      um.redo();
+      expect(editor.Components.getSymbolInfo(comp).isInstance).toBe(false);
+    });
+
+    test('Changes skipped before are undone with the next one', () => {
+      const comp = wrapper.append('<div></div>')[0];
+      um.clear();
+
+      comp.set('draggable', false, { avoidStore: true });
+      comp.set('content', 'test');
+      um.undo();
+      expect(comp.get('draggable')).toBe(true);
+      expect(comp.get('content')).toBe('');
+
+      um.redo();
+      expect(comp.get('draggable')).toBe(false);
+      expect(comp.get('content')).toBe('test');
+    });
+
     test('Modify component style (StyleManager)', () => {
       const comp = wrapper.append('<div></div>')[0];
 
@@ -181,6 +234,22 @@ describe('Undo Manager', () => {
 
       um.redo();
       expect(editor.Css.getRules('.test')).toHaveLength(0);
+    });
+  });
+
+  describe('Selector changes', () => {
+    test('Toggle selector back to active', () => {
+      const comp = wrapper.append('<div class="test"></div>')[0];
+      const selector = comp.getSelectors().at(0);
+      selector.set('active', false);
+      um.clear();
+
+      selector.set('active', true);
+      um.undo();
+      expect(selector.getActive()).toBe(false);
+
+      um.redo();
+      expect(selector.getActive()).toBe(true);
     });
   });
 
