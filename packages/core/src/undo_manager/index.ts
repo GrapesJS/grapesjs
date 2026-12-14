@@ -24,7 +24,7 @@
  * @module UndoManager
  */
 import UndoManager from '../utils/backbone-undo';
-import { isArray, isBoolean, pick, unique, times } from 'underscore';
+import { has, isArray, isBoolean, pick, unique, times } from 'underscore';
 import { Module } from '../abstract';
 import EditorModel from '../editor/model/Editor';
 import defConfig, { UndoManagerConfig } from './config';
@@ -98,10 +98,18 @@ export default class UndoManagerModule extends Module<UndoManagerConfig & { name
           return;
         } else {
           const { before, keys } = changes;
+          const after = object.attributes;
           const result = {
             object,
             before: pick(before, keys),
-            after: pick(object.attributes, keys),
+            after: pick(after, keys),
+            // Keys the change added or removed, unset on undo or redo
+            options: {
+              unsetData: {
+                before: keys.filter((key) => !has(before, key)),
+                after: keys.filter((key) => !has(after, key)),
+              },
+            },
           };
           changedMap.delete(object);
           // Skip undo in case of empty changes

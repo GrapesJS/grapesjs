@@ -113,6 +113,38 @@ describe('Undo Manager', () => {
       expect(comp.getAttributes().title).toBeUndefined();
     });
 
+    test('Add component property', () => {
+      const comp = wrapper.append('<div></div>')[0];
+      um.clear();
+
+      // `draggable` keeps `before` non-empty: undo uses `unsetData`, not the empty branch
+      comp.set({ draggable: false, 'custom-prop': 'test' });
+      um.undo();
+      expect(comp.get('draggable')).toBe(true);
+      expect(comp.has('custom-prop')).toBe(false);
+
+      um.redo();
+      expect(comp.get('draggable')).toBe(false);
+      expect(comp.get('custom-prop')).toBe('test');
+    });
+
+    test('Remove component property', () => {
+      const comp = wrapper.append('<div></div>')[0];
+      comp.set('custom-prop', 'test');
+      um.clear();
+
+      // `draggable` keeps `after` non-empty: redo uses `unsetData`, not the empty branch
+      comp.set('draggable', false, { avoidStore: true });
+      comp.unset('custom-prop');
+      um.undo();
+      expect(comp.get('draggable')).toBe(true);
+      expect(comp.get('custom-prop')).toBe('test');
+
+      um.redo();
+      expect(comp.get('draggable')).toBe(false);
+      expect(comp.has('custom-prop')).toBe(false);
+    });
+
     test('Detach symbol instance', () => {
       const comp = wrapper.append('<div></div>')[0];
       const main = editor.Components.addSymbol(comp)!;
