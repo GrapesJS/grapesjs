@@ -638,6 +638,35 @@ describe('Symbols', () => {
     expect(editor.getProjectData().symbols).toEqual(symbolsJSON);
   });
 
+  test('Removing an instance whose main has no instances list does not throw', () => {
+    const idComp = 'c1';
+    const idSymb = 's1';
+    editor.loadProjectData({
+      symbols: [{ ...simpleCompDef, attributes: { id: idSymb } }],
+      pages: [
+        {
+          id: 'page-1',
+          frames: [
+            {
+              component: {
+                type: 'wrapper',
+                components: [{ ...simpleCompDef, [keySymbol]: idSymb, attributes: { id: idComp } }],
+              },
+              id: 'wrap-1',
+            },
+          ],
+        },
+      ],
+    });
+    const main = getSymbols()[0];
+    const comp = cmps.getWrapper()!.components().at(0);
+
+    expect(() => comp.remove()).not.toThrow();
+    expect(cmps.getWrapper()!.components().length).toBe(0);
+    // The component it pointed to does not become a main symbol
+    expect(getSymbolInfo(main).isMain).toBe(false);
+  });
+
   test("Removing one instance doesn't affect others", () => {
     const comp = wrapper.append(simpleComp)[0];
     const symbol = createSymbol(comp);
