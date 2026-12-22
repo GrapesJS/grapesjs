@@ -16,7 +16,7 @@ export interface BlockManagerConfig {
   /**
    * Append blocks to canvas on click.
    * With the `true` value, it will try to append the block to the selected component
-   * If there is no selected component, the block will be appened to the wrapper.
+   * If there is no selected component, the block will be appended to the wrapper.
    * You can also pass a function to this option, use it as a catch-all for all block
    * clicks and implement a custom logic for each block.
    * @default false

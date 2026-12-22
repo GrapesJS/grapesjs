@@ -103,7 +103,7 @@ export default class BlockView extends View<Block> {
   startDrag(e: MouseEvent) {
     const { config, em, model } = this;
     const disable = model.get('disable');
-    //Right or middel click
+    //Right or middle click
     if (e.button !== 0 || !config.getSorter || this.el.draggable || disable) return;
     em.refreshCanvas();
     const sorter = config.getSorter();
