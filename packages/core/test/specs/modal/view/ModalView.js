@@ -95,4 +95,37 @@ describe('ModalView', () => {
     close.click();
     expect(model.get('open')).toBeFalsy();
   });
+
+  test('Open dialog moves focus to close button and exposes dialog semantics', () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    model.set('open', 1);
+    const closeBtn = view.el.querySelector('[data-close-modal]');
+    const dialog = view.el.querySelector('[role="dialog"]');
+    expect(document.activeElement).toBe(closeBtn);
+    expect(dialog.getAttribute('role')).toBe('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+  });
+
+  test('Tab wraps between controls in the current dialog content', () => {
+    model.set('content', '<button>Previous content</button>');
+    model.set('content', '<button>Current content</button>');
+    model.open();
+    const close = view.el.querySelector('[data-close-modal]');
+    const current = view.getContent().get(0).querySelector('button');
+    close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+    expect(document.activeElement).toBe(current);
+    current.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(document.activeElement).toBe(close);
+  });
+
+  test('Close dialog restores focus to previous element', () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    model.set('open', 1);
+    model.set('open', 0);
+    expect(document.activeElement).toBe(trigger);
+  });
 });

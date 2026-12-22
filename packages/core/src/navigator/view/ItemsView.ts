@@ -168,6 +168,8 @@ export default class ItemsView extends View {
       .forEach((model) => this.addToCollection(model, frag));
     el.appendChild(frag);
     el.className = this.className!;
+    el.setAttribute('role', 'group');
+    el.id = this.cid;
     return this;
   }
 }

@@ -421,6 +421,8 @@ export interface EditorConfig {
    * Avoid default UI styles.
    */
   customUI?: boolean;
+  /** Show live accessibility checks for generated content. Defaults to false. */
+  showAccessibilityStatus?: boolean;
   el?: HTMLElement;
 
   /**

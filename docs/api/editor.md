@@ -162,6 +162,29 @@ Returns HTML built inside canvas
 
 Returns **[string][18]** HTML string
 
+## validateAccessibility
+
+Validate generated HTML for a set of basic accessibility issues.
+
+### Parameters
+
+*   `opts` **[Object][16]** Options (optional, default `{}`)
+
+    *   `opts.html` **[String][18]?** Validate a custom HTML string instead of the current editor output
+    *   `opts.component` **Component?** Validate the generated HTML of a specific component
+
+Returns **[Object][16]** Accessibility report
+
+## getAccessibilityIssues
+
+Return the list of generated-content accessibility issues.
+
+### Parameters
+
+*   `opts` **[Object][16]** Options (optional, default `{}`)
+
+Returns **[Array][19]** Accessibility issues
+
 ## getCss
 
 Returns CSS built inside canvas
