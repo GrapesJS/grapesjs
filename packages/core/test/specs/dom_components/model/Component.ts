@@ -624,6 +624,68 @@ describe('Component', () => {
     expect(result.em).toEqual(em);
   });
 
+  test('resetFromString preserves parent references when reused components swap nesting', () => {
+    const paragraph = dcomp.addComponent('<p><a href="#" id="L"><b id="B">x</b> y</a></p>') as Component;
+    const link = paragraph.components().at(0);
+    const bold = link.components().at(0);
+    link.setStyle({ color: 'red' });
+    bold.setStyle({ 'font-size': '20px' });
+
+    paragraph.components().resetFromString('<b id="B"><a href="#" id="L">x</a></b><a href="#"> y</a>');
+
+    expect(paragraph.components().at(0)).toBe(bold);
+    expect(bold.components().at(0)).toBe(link);
+    expect(bold.parent()).toBe(paragraph);
+    expect(link.parent()).toBe(bold);
+    expect(link.collection).toBe(bold.components());
+    expect(dcomp.allById().L).toBe(link);
+    expect(dcomp.allById().B).toBe(bold);
+    expect(link.getStyle()).toEqual({ color: 'red' });
+    expect(bold.getStyle()).toEqual({ 'font-size': '20px' });
+  });
+
+  test('resetFromString supports repeated nesting swaps of reused components', () => {
+    const initial = '<a href="#" id="L"><b id="B">x</b> y</a>';
+    const swapped = '<b id="B"><a href="#" id="L">x</a></b><a href="#"> y</a>';
+    const paragraph = dcomp.addComponent(`<p>${initial}</p>`) as Component;
+    const link = paragraph.components().at(0);
+    const bold = link.components().at(0);
+
+    [swapped, initial, swapped, initial].forEach((html) => {
+      expect(() => paragraph.components().resetFromString(html)).not.toThrow();
+      expect(paragraph.getInnerHTML()).toBe(html);
+      expect(dcomp.allById().L).toBe(link);
+      expect(dcomp.allById().B).toBe(bold);
+      const outer = html === swapped ? bold : link;
+      const inner = html === swapped ? link : bold;
+      expect(outer.parent()).toBe(paragraph);
+      expect(inner.parent()).toBe(outer);
+    });
+  });
+
+  test('resetFromString can undo and redo reused components swapping nesting', () => {
+    const initial = '<a href="#" id="L"><b id="B">x</b> y</a>';
+    const swapped = '<b id="B"><a href="#" id="L">x</a></b><a href="#"> y</a>';
+    const paragraph = dcomp.addComponent(`<p>${initial}</p>`) as Component;
+    const link = paragraph.components().at(0);
+    const bold = link.components().at(0);
+    const um = em.UndoManager;
+    um.clear();
+
+    paragraph.components().resetFromString(swapped);
+    um.undoAll();
+
+    expect(paragraph.getInnerHTML()).toBe(initial);
+    expect(link.parent()).toBe(paragraph);
+    expect(bold.parent()).toBe(link);
+
+    um.redoAll();
+
+    expect(paragraph.getInnerHTML()).toBe(swapped);
+    expect(bold.parent()).toBe(paragraph);
+    expect(link.parent()).toBe(bold);
+  });
+
   test('Propagate properties to children', () => {
     obj.append({ propagate: 'removable' });
     const result = obj.components();
