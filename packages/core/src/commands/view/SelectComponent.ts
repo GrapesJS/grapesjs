@@ -5,7 +5,7 @@ import Component from '../../dom_components/model/Component';
 import Toolbar from '../../dom_components/model/Toolbar';
 import { ComponentResizeInitEventData, ComponentsEvents } from '../../dom_components/types';
 import ToolbarView from '../../dom_components/view/ToolbarView';
-import { isDoc, isTaggableNode, isVisible, off, on } from '../../utils/dom';
+import { isDoc, isTaggableNode, isVisible, off, on, parseHtml } from '../../utils/dom';
 import { getComponentModel, getComponentView, hasWin, isObject } from '../../utils/mixins';
 import type { CommandPublicFnFromHandler } from '../registryHelpers';
 import CommandAbstract from './CommandAbstract';
@@ -364,7 +364,7 @@ export default class CommandSelectComponent extends CommandAbstract<
       const customeLabel = config.customBadgeLabel;
       const badgeLabel = `${icon ? `<div class="${clsBadge}__icon">${icon}</div>` : ''}
         <div class="${clsBadge}__name">${model.getName()}</div>`;
-      badge.innerHTML = customeLabel ? customeLabel(model) : badgeLabel;
+      badge.replaceChildren(...parseHtml(customeLabel ? customeLabel(model) : badgeLabel, badge.ownerDocument));
     }
 
     const un = 'px';

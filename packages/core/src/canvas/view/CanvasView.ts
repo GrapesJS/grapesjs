@@ -15,6 +15,7 @@ import {
   preventDefault,
 } from '../../utils/dom';
 import { getComponentView, getElement, getUiClass } from '../../utils/mixins';
+import { nonceAttr } from '../../utils/dom';
 import Canvas from '../model/Canvas';
 import Frame from '../model/Frame';
 import { CanvasEvents, GetBoxRectOptions, ToWorldOption } from '../types';
@@ -53,13 +54,13 @@ export interface FitViewportOptions {
 
 export default class CanvasView extends ModuleView<Canvas> {
   template() {
-    const { pfx } = this;
+    const { pfx, em } = this;
     return `
       <div class="${pfx}canvas__frames" data-frames>
         <div class="${pfx}canvas__spots" data-spots></div>
       </div>
       <div id="${pfx}tools" class="${pfx}canvas__tools" data-tools></div>
-      <style data-canvas-style></style>
+      <style data-canvas-style${nonceAttr(em.config.cspNonce)}></style>
     `;
   }
   /*get className(){

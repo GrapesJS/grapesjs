@@ -6,7 +6,7 @@ import { GetSetRuleOptions } from '../../css_composer';
 import Editor from '../../editor';
 import EditorModel from '../../editor/model/Editor';
 import Selectors from '../../selector_manager/model/Selectors';
-import { replaceWith } from '../../utils/dom';
+import { parseHtml, replaceWith } from '../../utils/dom';
 import { setViewEl } from '../../utils/mixins';
 import { DomComponentsConfig } from '../config/config';
 import Component, { avoidInline } from '../model/Component';
@@ -372,7 +372,8 @@ TComp> {
   updateContent() {
     const { content } = this.model;
     const hasComps = this.model.components().length;
-    this.getChildrenContainer().innerHTML = hasComps ? '' : content;
+    const container = this.getChildrenContainer();
+    container.replaceChildren(...(hasComps ? [] : parseHtml(content, container.ownerDocument)));
   }
 
   /**

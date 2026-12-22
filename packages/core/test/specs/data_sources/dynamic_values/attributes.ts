@@ -264,15 +264,15 @@ describe('Dynamic Attributes', () => {
       },
     });
     cmp.addStyle({
-      static: 'static-value-style',
-      dynamic: {
+      color: 'red',
+      'font-family': {
         type: DataVariableType,
         defaultValue: 'default',
         path: 'ds_id.id2.value',
       },
     });
 
-    testAttribute(cmp, 'style', 'static:static-value-style;dynamic:second-test-value;');
+    testAttribute(cmp, 'style', 'color:red;font-family:second-test-value;');
     testAttribute(cmp, 'dynamic', 'test-value');
     testAttribute(cmp, 'static', 'static-value-attr');
 
@@ -285,15 +285,15 @@ describe('Dynamic Attributes', () => {
       },
     });
     cmp.addStyle({
-      static: 'static-value-style-2',
-      dynamic: {
+      color: 'blue',
+      'font-family': {
         type: DataVariableType,
         defaultValue: 'default',
         path: 'ds_id.id1.value',
       },
     });
 
-    testAttribute(cmp, 'style', 'static:static-value-style-2;dynamic:test-value;');
+    testAttribute(cmp, 'style', 'color:blue;font-family:test-value;');
     testAttribute(cmp, 'dynamic', 'second-test-value');
     testAttribute(cmp, 'static', 'static-value-attr-2');
   });
@@ -312,5 +312,7 @@ function testStaticAttributes(cmp: Component) {
 function testAttribute(cmp: Component, attribute: string, value: string) {
   expect(cmp?.getAttributes()[attribute]).toBe(value);
   const input = cmp.getEl();
-  expect(input?.getAttribute(attribute)).toBe(value);
+  // The style attribute is set through CSSOM, which adds spaces
+  const domValue = input?.getAttribute(attribute);
+  expect(attribute === 'style' ? domValue?.replace(/\s/g, '') : domValue).toBe(value);
 }

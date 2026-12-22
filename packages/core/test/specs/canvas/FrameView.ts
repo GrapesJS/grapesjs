@@ -1,3 +1,4 @@
+import grapesjs from '../../../src';
 import Frame from '../../../src/canvas/model/Frame';
 import FrameView from '../../../src/canvas/view/FrameView';
 import EditorModel from '../../../src/editor/model/Editor';
@@ -67,5 +68,22 @@ describe('Canvas frame accessible name', () => {
     view.remove();
     expect(rule.views).toHaveLength(0);
     rootView.remove();
+  });
+});
+
+describe('Shallow editor CSP nonce', () => {
+  test('nonces the <style> elements of the hidden shallow canvas', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const editor = grapesjs.init({ container, cspNonce: 'n0nce' });
+    const { shallow } = editor.getModel();
+    const shallowCanvasEl = shallow.Canvas.getElement();
+    const frameView = shallow.Canvas.getFrame()!.view!;
+    // jsdom doesn't load the about:blank iframe on its own
+    frameView.renderBody();
+
+    expect(shallowCanvasEl.querySelector<HTMLStyleElement>('style[data-canvas-style]')!.nonce).toBe('n0nce');
+    expect(frameView.getBody().querySelector('style')!.nonce).toBe('n0nce');
+    editor.destroy();
   });
 });

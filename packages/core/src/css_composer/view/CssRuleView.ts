@@ -3,6 +3,7 @@ import { View } from '../../common';
 import EditorModel from '../../editor/model/Editor';
 import CssRule from '../model/CssRule';
 import { CssEvents } from '../types';
+import { setNonce } from '../../utils/dom';
 
 export default class CssRuleView extends View<CssRule> {
   config: any;
@@ -11,6 +12,7 @@ export default class CssRuleView extends View<CssRule> {
     super(o);
     this.config = o.config || {};
     const { model } = this;
+    setNonce(this.el, this.em?.config.cspNonce);
     this.listenTo(model, 'change', this.render);
     this.listenTo(model, 'destroy remove', this.remove);
     this.listenTo(model.get('selectors'), 'change', this.render);

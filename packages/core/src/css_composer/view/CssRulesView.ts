@@ -1,7 +1,7 @@
 import { bindAll } from 'underscore';
 
 import { View } from '../../common';
-import { createEl } from '../../utils/dom';
+import { createEl, setNonce } from '../../utils/dom';
 import CssRuleView from './CssRuleView';
 import CssGroupRuleView from './CssGroupRuleView';
 import EditorModel from '../../editor/model/Editor';
@@ -95,6 +95,7 @@ export default class CssRulesView extends View {
 
       if (!closingBrace) {
         const styleEl = document.createElement('style');
+        setNonce(styleEl, this.em?.config.cspNonce);
         closingBrace = document.createTextNode('}');
         styleEl.appendChild(document.createTextNode(`${atRule}{`));
         styleEl.appendChild(closingBrace);

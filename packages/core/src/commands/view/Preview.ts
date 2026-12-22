@@ -103,7 +103,7 @@ export default class CommandPreview extends CommandAbstract {
     panels.forEach((panel) => panel.set('visible', true));
 
     const canvas = editor.Canvas.getElement();
-    canvas.setAttribute('style', '');
+    canvas.removeAttribute('style');
     selected && editor.select(selected);
     delete this.selected;
 

@@ -3,6 +3,7 @@ import { keys } from 'underscore';
 import Layer from '../model/Layer';
 import EditorModel from '../../editor/model/Editor';
 import PropertyStackView from './PropertyStackView';
+import { setStyleAttr } from '../../utils/dom';
 
 export default class LayerView extends View<Layer> {
   pfx!: string;
@@ -107,7 +108,7 @@ export default class LayerView extends View<Layer> {
       const styleStr = keys(style)
         .map((k) => `${k}:${style[k]}`)
         .join(';');
-      prvEl.setAttribute('style', styleStr);
+      setStyleAttr(prvEl, styleStr);
     }
   }
 
@@ -122,7 +123,7 @@ export default class LayerView extends View<Layer> {
 
   render() {
     const { el, pfx, model } = this;
-    el.innerHTML = this.template();
+    this.$el.html(this.template());
     el.className = `${pfx}layer`;
     if (model.hasPreview()) {
       (el.querySelector('[data-preview-box]') as HTMLElement).style.display = '';

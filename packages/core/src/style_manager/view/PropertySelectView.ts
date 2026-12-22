@@ -1,5 +1,6 @@
 import PropertySelect from '../model/PropertySelect';
 import PropertyView from './PropertyView';
+import { parseHtml } from '../../utils/dom';
 
 export default class PropertySelectView extends PropertyView {
   templateInput() {
@@ -42,7 +43,7 @@ export default class PropertySelectView extends PropertyView {
       });
 
       const inputH = this.el.querySelector(`#${pfx}input-holder`)!;
-      inputH.innerHTML = `<select>${optionsRes.join('')}</select>`;
+      inputH.replaceChildren(...parseHtml(`<select>${optionsRes.join('')}</select>`));
       this.input = inputH.firstChild as HTMLInputElement;
     }
   }

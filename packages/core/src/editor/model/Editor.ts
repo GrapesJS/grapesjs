@@ -413,6 +413,8 @@ export default class EditorModel extends Model {
     // Create shallow editor.
     // Here we can create components/styles without altering/triggering the main EditorModel
     const shallow = new EditorModel({
+      // Its hidden canvas also injects <style> elements
+      cspNonce: this.config.cspNonce,
       noticeOnUnload: false,
       storageManager: false,
       undoManager: false,

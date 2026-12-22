@@ -80,7 +80,7 @@ export default class AssetView<TModel extends Asset = Asset> extends View<TModel
 
   render() {
     const el = this.el;
-    el.innerHTML = this.template(this, this.model);
+    this.$el.html(this.template(this, this.model));
     el.className = this.className!;
     return this;
   }
