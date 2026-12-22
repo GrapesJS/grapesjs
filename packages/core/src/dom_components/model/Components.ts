@@ -410,6 +410,22 @@ Component> {
     model.components().forEach((child) => this.updateFrameRefs(child, frame));
   }
 
+  /**
+   * The `cid` counter restarts on every page load, so classes from a stored project might already use the same name.
+   */
+  private getFreeClassName(name: string) {
+    const { Selectors } = this.em;
+    let counter = 1;
+    let newName = name;
+
+    while (Selectors.get(newName)) {
+      counter++;
+      newName = `${name}-${counter}`;
+    }
+
+    return newName;
+  }
+
   onAdd(model: Component, c?: any, opts: { temporary?: boolean } = {}) {
     const { domc, em } = this;
     const avoidInline = em.config.avoidInlineStyle;
@@ -424,7 +440,8 @@ Component> {
       const style = model.getStyle();
 
       if (!isEmpty(style)) {
-        const name = model.cid;
+        const name = model.__forcedClass || this.getFreeClassName(model.cid);
+        model.__forcedClass = name;
         em.Css.setClassRule(name, style);
         model.setStyle({});
         model.addClass(name);
