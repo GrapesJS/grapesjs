@@ -37,7 +37,9 @@ export const getSymbolMain = (symbol: Component): Component | undefined => {
     const ref = symbol.__getAllById()[result];
     if (ref) {
       result = ref;
-      symbol.set(keySymbol, ref);
+      // Only the id is replaced with its reference. Updating the watchers here would end up
+      // calling `getSymbolMain` again, before the reference is stored.
+      symbol.set(keySymbol, ref, { skipWatcherUpdates: true, avoidStore: true });
     } else {
       result = 0;
     }
