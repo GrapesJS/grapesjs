@@ -282,11 +282,9 @@ function managerUndoRedo(which, manager, stack, magic, everything) {
     isUndo = which === 'undo';
   if (everything) {
     // Undo / Redo all steps until you reach the stack's beginning / end
-    actions =
-      (isUndo && stack.pointer === stack.length - 1) || // If at the stack's end calling undo
-      (!isUndo && stack.pointer === -1) // or at the stack's beginning calling redo
-        ? _.clone(stack.models) // => Take all the models. Otherwise:
-        : core_slice.apply(stack.models, isUndo ? [0, stack.pointer] : [stack.pointer, stack.length - 1]);
+    // The pointer is the index of the last applied action: undo everything up to
+    // and including it, or redo everything after it.
+    actions = isUndo ? stack.models.slice(0, stack.pointer + 1) : stack.models.slice(stack.pointer + 1);
   } else {
     // Undo / Redo only one step
     action = stack.at(isUndo ? stack.pointer : stack.pointer + 1);
