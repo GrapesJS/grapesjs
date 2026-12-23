@@ -369,14 +369,15 @@
     align-items: center;
   }
 
-  ##{gjs_vars.$sm-prefix}move {
+  .#{gjs_vars.$sm-prefix}move {
     height: 14px;
     width: 14px;
     min-width: 14px;
     cursor: grab;
   }
 
-  ##{gjs_vars.$sm-prefix}label {
+  .#{gjs_vars.$sm-prefix}label-wrp > .#{gjs_vars.$sm-prefix}label {
+    display: block;
     flex-grow: 1;
     overflow: hidden;
     white-space: nowrap;
@@ -402,7 +403,7 @@
     }
   }
 
-  ##{gjs_vars.$sm-prefix}close-layer {
+  .#{gjs_vars.$sm-prefix}close-layer {
     display: block;
     cursor: pointer;
     height: 14px;
@@ -431,7 +432,7 @@
   }
 }
 
-.#{gjs_vars.$sm-prefix}stack ##{gjs_vars.$sm-prefix}add {
+.#{gjs_vars.$sm-prefix}stack .#{gjs_vars.$sm-prefix}add {
   @extend .#{gjs_vars.$app-prefix}color-main;
 
   background: none;
@@ -495,7 +496,7 @@
   padding: 2px 0;
 }
 
-.#{gjs_vars.$sm-prefix}layer > ##{gjs_vars.$sm-prefix}move {
+.#{gjs_vars.$sm-prefix}layer > .#{gjs_vars.$sm-prefix}move {
   @include gjs_main_mixins.opacity(0.7);
 
   cursor: move;
