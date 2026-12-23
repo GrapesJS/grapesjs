@@ -773,6 +773,30 @@ describe('ParserHtml', () => {
       ]);
     });
 
+    test.each([
+      ['in any case', 'JavaScript:alert(1)'],
+      ['after spaces and control characters', ' \u0001\n javascript:alert(1)'],
+      ['with tabs and newlines in the scheme', 'java\tscript\n:alert(1)'],
+    ])('Remove unsafe attribute values %s', (_, value) => {
+      const el = document.createElement('iframe');
+      el.setAttribute('src', value);
+      const str = el.outerHTML;
+      const result = {
+        type: 'iframe',
+        tagName: 'iframe',
+      };
+      expect(obj.parse(str).html).toEqual([result]);
+      expect(obj.parse(str, null, { allowUnsafeAttrValue: true }).html).toEqual([
+        { ...result, attributes: { src: value } },
+      ]);
+    });
+
+    test.each(['javascript.html', '/search?q=javascript:alert(1)'])('Keep safe attribute value %s', (src) => {
+      expect(obj.parse(`<iframe src="${src}"></iframe>`).html).toEqual([
+        { type: 'iframe', tagName: 'iframe', attributes: { src } },
+      ]);
+    });
+
     test('Custom preParser option', () => {
       const str = '<iframe src="javascript:alert(1)"></iframe>';
       const result = {
@@ -1340,6 +1364,18 @@ describe('ParserHtml', () => {
       expect(rootNode.nodeType).toBe(11);
       expect(rootNode.childNodes).toHaveLength(1);
       expect(rootNode.childNodes?.[0].tagName).toBe('a');
+    });
+
+    test('removes unsafe attributes in any case', () => {
+      em.Parser.addParserCode('custom-html', () => [
+        { nodeType: 1, tagName: 'a', attributes: { OnClick: 'alert(1)', title: 'Link' } },
+      ]);
+      const result = { tagName: 'a', type: 'link', attributes: { title: 'Link' } };
+
+      expect(obj.parse('', null, { parserCode: 'custom-html' }).html).toEqual([result]);
+      expect(obj.parse('', null, { parserCode: 'custom-html', allowUnsafeAttr: true }).html).toEqual([
+        { ...result, attributes: { OnClick: 'alert(1)', title: 'Link' } },
+      ]);
     });
   });
 });
