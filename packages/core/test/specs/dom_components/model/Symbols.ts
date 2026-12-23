@@ -667,6 +667,21 @@ describe('Symbols', () => {
     expect(getSymbolInfo(main).isMain).toBe(false);
   });
 
+  test('Moving an instance preserves references to instances loaded later', () => {
+    const [main, first, container] = wrapper.append([
+      { attributes: { id: 'sym' }, [keySymbols]: ['first', 'later'] },
+      { attributes: { id: 'first' }, [keySymbol]: 'sym' },
+      { tagName: 'section' },
+    ]);
+
+    container.append(first);
+    const [later] = wrapper.append({ attributes: { id: 'later' }, [keySymbol]: 'sym' });
+
+    main.set('name', 'Updated');
+    expect(later.get('name')).toBe('Updated');
+    expect(getSymbolInfo(main).instances).toEqual([first, later]);
+  });
+
   test("Removing one instance doesn't affect others", () => {
     const comp = wrapper.append(simpleComp)[0];
     const symbol = createSymbol(comp);

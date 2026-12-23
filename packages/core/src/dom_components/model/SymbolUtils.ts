@@ -294,13 +294,15 @@ export const updateSymbolComps = (symbol: Component, m: Component, c: Components
   } else {
     // Remove instance reference from the symbol
     const symb = getSymbolMain(m);
-    const symbInstances = symb && getSymbolInstances(symb);
-    symbInstances &&
-      !o.temporary &&
-      symb.set(
-        keySymbols,
-        symbInstances.filter((i) => i !== m),
-      );
+    if (symb && !o.temporary) {
+      const instances = getSymbolInstances(symb);
+      if (instances) {
+        symb.set(
+          keySymbols,
+          instances.filter((i) => i !== m),
+        );
+      }
+    }
 
     // Propagate remove only if the component is an inner symbol
     if (!isSymbolRoot(m) && !o.skipRefsUp) {
