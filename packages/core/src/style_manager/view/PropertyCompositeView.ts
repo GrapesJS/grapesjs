@@ -9,7 +9,7 @@ export default class PropertyCompositeView extends PropertyView {
     const { pfx } = this;
     return `
       <div class="${pfx}field ${pfx}composite">
-        <span id="${pfx}input-holder"></span>
+        <span data-input-holder></span>
       </div>
     `;
   }
@@ -23,7 +23,6 @@ export default class PropertyCompositeView extends PropertyView {
   onValueChange() {}
 
   onRender() {
-    const { pfx } = this;
     const model = this.model as PropertyComposite;
     const props = model.get('properties')!;
 
@@ -40,7 +39,7 @@ export default class PropertyCompositeView extends PropertyView {
         parent: this,
       });
       propsView.render();
-      this.$el.find(`#${pfx}input-holder`).append(propsView.el);
+      this.$el.find('[data-input-holder]').append(propsView.el);
       this.props = propsView;
     }
   }
