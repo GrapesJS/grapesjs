@@ -48,24 +48,25 @@ export const set = (object: ObjectAny, path: string | string[], value: any): boo
     return true;
   }
 
-  const parentPath = paths.slice(0, -1);
   const lastKey = paths[length - 1];
-  const parent = get(object, parentPath);
+  let parent = object;
 
-  if (parent) {
-    if (Array.isArray(parent)) {
-      const index = +lastKey;
-      if (!isNaN(index)) {
-        parent[index] = value;
-        return true;
-      }
-    } else if (isObject(parent)) {
-      (parent as ObjectAny)[lastKey] = value;
-      return true;
-    }
+  // Copy each nested level, as mutating it in place would hide the change from the model
+  for (const key of paths.slice(0, -1)) {
+    const child = parent[key];
+    if (!isArray(child) && !isObject(child)) return false;
+    parent = parent[key] = isArray(child) ? [...child] : { ...child };
   }
 
-  return false;
+  if (isArray(parent)) {
+    const index = +lastKey;
+    if (isNaN(index)) return false;
+    parent[index] = value;
+  } else {
+    parent[lastKey] = value;
+  }
+
+  return true;
 };
 
 export const serialize = (obj: ObjectAny) => JSON.parse(JSON.stringify(obj));
