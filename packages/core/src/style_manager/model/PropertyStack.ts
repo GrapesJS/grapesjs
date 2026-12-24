@@ -376,7 +376,7 @@ export default class PropertyStack extends PropertyComposite<PropertyStackProps>
    */
   getLayerSeparator() {
     const sep = this.get('layerSeparator')!;
-    return isString(sep) ? new RegExp(`${sep}(?![^\\(]*\\))`) : sep;
+    return isString(sep) ? new RegExp(`${sep}(?![^()]*(?:\\([^()]*\\)[^()]*)*\\))`) : sep;
   }
 
   /**
