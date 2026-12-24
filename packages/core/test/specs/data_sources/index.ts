@@ -1,11 +1,14 @@
 import DataSourceManager from '../../../src/data_sources';
+import { DataVariableType } from '../../../src/data_sources/model/DataVariable';
 import { DataSourceProps } from '../../../src/data_sources/types';
+import ComponentWrapper from '../../../src/dom_components/model/ComponentWrapper';
 import EditorModel from '../../../src/editor/model/Editor';
 import { setupTestEditor } from '../../common';
 
 describe('DataSourceManager', () => {
   let em: EditorModel;
   let dsm: DataSourceManager;
+  let cmpRoot: ComponentWrapper;
   type Record = { id: string; name: string; metadata?: any };
   const dsTest: DataSourceProps<Record> = {
     id: 'ds1',
@@ -19,7 +22,7 @@ describe('DataSourceManager', () => {
   const addDataSource = () => dsm.add(dsTest);
 
   beforeEach(() => {
-    ({ em, dsm } = setupTestEditor());
+    ({ em, dsm, cmpRoot } = setupTestEditor());
   });
 
   afterEach(() => {
@@ -176,6 +179,45 @@ describe('DataSourceManager', () => {
         tags: ['tag1', 'tag2'],
         settings: { theme: 'dark' },
       });
+    });
+
+    test('set nested values updates the bound components', () => {
+      dsm.add({ id: 'ds1', records: [{ id: 'id1', user: { name: 'Name1', roles: ['admin', 'user'] } }] });
+      const [cmpName, cmpRole] = cmpRoot.append(
+        ['ds1.id1.user.name', 'ds1.id1.user.roles[1]'].map((path) => ({
+          type: DataVariableType,
+          dataResolver: { path },
+        })),
+      );
+      const onChange = jest.fn();
+      em.on(`${dsm.events.path}:ds1.id1.user`, onChange);
+
+      dsm.setValue('ds1.id1.user.name', 'Name1 Up');
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(cmpName.getInnerHTML()).toBe('Name1 Up');
+
+      dsm.setValue('ds1.id1.user.roles[1]', 'editor');
+      expect(onChange).toHaveBeenCalledTimes(2);
+      expect(cmpRole.getInnerHTML()).toBe('editor');
+    });
+
+    test('set nested values keeps the previous record values', () => {
+      const user = { name: 'Name1', roles: ['admin', 'user'] };
+      const ds = dsm.add({ id: 'ds1', records: [{ id: 'id1', user }] });
+      const onChange = jest.fn((record) => record.previous('user'));
+      ds.getRecord('id1')?.on('change:user', onChange);
+
+      dsm.setValue('ds1.id1.user.roles[1]', 'editor');
+
+      expect(onChange).toHaveReturnedWith({ name: 'Name1', roles: ['admin', 'user'] });
+      expect(user).toEqual({ name: 'Name1', roles: ['admin', 'user'] });
+    });
+
+    test('set nested values does not change immutable records', () => {
+      dsm.add({ id: 'ds1', records: [{ id: 'id1', mutable: false, user: { name: 'Name1' } }] });
+
+      expect(() => dsm.setValue('ds1.id1.user.name', 'Name1 Up')).toThrow('Cannot modify immutable record');
+      expect(dsm.getValue('ds1.id1.user.name')).toBe('Name1');
     });
   });
 });
