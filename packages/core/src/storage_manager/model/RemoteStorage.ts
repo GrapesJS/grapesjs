@@ -73,7 +73,7 @@ export default class RemoteStorage implements IStorage<RemoteStorageConfig> {
       .then((res: any) => {
         const result = res.text();
         const isOk = ((res.status / 200) | 0) === 1;
-        return isOk ? result : result.then(Promise.reject);
+        return isOk ? result : result.then((text: string) => Promise.reject(text));
       })
       .then((text: string) => {
         const parsable = text && isString(text);
