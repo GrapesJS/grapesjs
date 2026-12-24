@@ -118,6 +118,7 @@ $ pnpm test
 - [grapesjs-plugin-filestack](https://github.com/GrapesJS/filestack) - Add Filestack uploader in Asset Manager
 - [grapesjs-plugin-ckeditor](https://github.com/GrapesJS/ckeditor) - Replaces the built-in RTE with CKEditor
 - [grapesjs-tui-image-editor](https://github.com/GrapesJS/tui-image-editor) - GrapesJS TOAST UI Image Editor
+- [grapesjs-image-editor](https://github.com/founden-bot/snapapp-annotate/tree/main/grapesjs) - Edit images in place: crop, rotate, arrows, text, and redaction
 - [grapesjs-blocks-basic](https://github.com/GrapesJS/blocks-basic) - Basic set of blocks
 - [grapesjs-plugin-forms](https://github.com/GrapesJS/components-forms) - Set of form components and blocks
 - [grapesjs-navbar](https://github.com/GrapesJS/components-navbar) - Simple navbar component
