@@ -40,4 +40,18 @@ describe('RemoteStorage requests', () => {
 
     await expect(storage.load({ urlLoad: url })).rejects.toBe(error);
   });
+
+  test('rejects with the response body when loading gets an error status', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response('Project not found', { status: 404 }));
+
+    await expect(storage.load({ urlLoad: url, contentTypeJson: true })).rejects.toBe('Project not found');
+  });
+
+  test('rejects with the response body when storing gets an error status', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response('Invalid project', { status: 500 }));
+
+    await expect(storage.store({ pages: [] }, { urlStore: url, contentTypeJson: true })).rejects.toBe(
+      'Invalid project',
+    );
+  });
 });
