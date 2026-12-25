@@ -132,13 +132,9 @@ export default class ComponentImage extends Component {
 
     const getQueryObject = (search = '') => {
       const query: ObjectStrings = {};
-      const qrs = search.substring(1).split('&');
-
-      for (let i = 0; i < qrs.length; i++) {
-        const pair = qrs[i].split('=');
-        const name = decodeURIComponent(pair[0]);
-        if (name) query[name] = decodeURIComponent(pair[1] || '');
-      }
+      new URLSearchParams(search).forEach((value, name) => {
+        if (name) query[name] = value;
+      });
 
       return query;
     };

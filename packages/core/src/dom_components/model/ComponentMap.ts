@@ -71,7 +71,7 @@ export default class ComponentMap extends ComponentImage {
     let addr = this.get('address');
     let zoom = this.get('zoom');
     let type = this.get('mapType');
-    addr = addr ? '&q=' + addr : '';
+    addr = addr ? '&q=' + encodeURIComponent(addr) : '';
     zoom = zoom ? '&z=' + zoom : '';
     type = type ? '&t=' + type : '';
     let result = this.get('mapUrl') + '?' + addr + zoom + type;

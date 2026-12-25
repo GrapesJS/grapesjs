@@ -41,6 +41,20 @@ describe('ComponentImage', () => {
     expect(componentImage.get('src')).toBeDefined();
   });
 
+  describe('.parseUri', () => {
+    test('it returns the decoded query parameters', () => {
+      const { query } = componentImage.parseUri(
+        'https://mock.com/embed?q=Tom%20%26%20Jerry&list=a=b&city=New+York&empty',
+      );
+      expect(query).toEqual({ q: 'Tom & Jerry', list: 'a=b', city: 'New York', empty: '' });
+    });
+
+    test('it accepts a percent sign that is not a part of an encoded character', () => {
+      const { query } = componentImage.parseUri('https://mock.com/embed?title=100%&z=5');
+      expect(query).toEqual({ title: '100%', z: '5' });
+    });
+  });
+
   describe('.getAttrToHTML', () => {
     let getSrcResultSpy: ReturnType<typeof jest.spyOn>;
     const fakeAttributes = {};

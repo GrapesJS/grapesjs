@@ -1072,6 +1072,22 @@ describe('Components', () => {
     expect(m.em).toEqual(em);
   });
 
+  test('Map component keeps an address with special characters', () => {
+    const address = 'Tom & Co, 1 Main St #4, 50% off';
+    const c = new Components([], compOpts);
+    const src = c.add({ type: 'map', address, zoom: '5' }).get('src');
+    expect(src).toBe(
+      'https://maps.google.com/maps?&q=Tom%20%26%20Co%2C%201%20Main%20St%20%234%2C%2050%25%20off&z=5&t=q&output=embed',
+    );
+    expect(c.add({ type: 'map', src }).get('address')).toBe(address);
+  });
+
+  test('Video component accepts a percent sign in its source', () => {
+    const src = 'https://mock.com/video.mp4?title=100%';
+    const c = new Components([], compOpts);
+    expect(c.add({ type: 'video', src }).get('src')).toBe(src);
+  });
+
   test('Creates text component correctly', () => {
     var c = new Components([], compOpts);
     var m = c.add({ type: 'text' });
