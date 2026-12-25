@@ -50,6 +50,44 @@ const NESTABLE_AT_RULE_NAMES = AT_RULE_KEYS.filter((i) => SINGLE_AT_RULE_TYPES.i
 const SINGLE_AT_RULE_NAMES = SINGLE_AT_RULE_TYPES.map((n) => AT_RULE_NAMES[n]);
 
 /**
+ * Split a list of selectors, but not at the commas inside of `()`, `[]` or strings.
+ * @param {string} str Selectors string
+ * @return {Array<string>}
+ * @example
+ * splitSelectors('.a:is(.b, .c), .d');
+ * // ['.a:is(.b, .c)', '.d']
+ */
+const splitSelectors = (str: string) => {
+  const result: string[] = [];
+  let start = 0;
+  let depth = 0;
+  let quote = '';
+
+  for (let i = 0; i < str.length; i++) {
+    const char = str[i];
+
+    if (char === '\\') {
+      i++;
+    } else if (quote) {
+      if (char === quote) quote = '';
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '(' || char === '[') {
+      depth++;
+    } else if (char === ')' || char === ']') {
+      depth--;
+    } else if (char === ',' && !depth) {
+      result.push(str.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+
+  result.push(str.slice(start).trim());
+
+  return result;
+};
+
+/**
  * Parse selector string to array.
  * Only classe based are valid as CSS rules inside editor, not valid
  * selectors will be dropped as additional
@@ -64,7 +102,7 @@ const SINGLE_AT_RULE_NAMES = SINGLE_AT_RULE_TYPES.map((n) => AT_RULE_NAMES[n]);
 export const parseSelector = (str = '') => {
   const add: string[] = [];
   const result: string[][] = [];
-  const sels = str.split(',');
+  const sels = splitSelectors(str);
 
   // Will accept only concatenated classes and last
   // class might be with state (eg. :hover) complex state (:hover:not(.active))
@@ -77,9 +115,9 @@ export const parseSelector = (str = '') => {
   const checkForId = /^#[\w\-]+((:{1,2}[\w\-]+)(\([^)]*\))?)*$/;
 
   for (let i = 0; i < sels.length; i++) {
-    const sel = sels[i].trim();
+    const sel = sels[i];
 
-    if (checkForClass.test(sel) || checkForId.test(sel)) {
+    if (!sel.includes(',') && (checkForClass.test(sel) || checkForId.test(sel))) {
       const parts = sel.split(/\.(?![^()]*\))/).filter(Boolean);
       result.push(parts);
     } else {
