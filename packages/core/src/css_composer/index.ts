@@ -401,7 +401,7 @@ export default class CssComposer extends ItemManagerModule<CssComposerConfig & {
     const selector = sm.add(node.selectors as any);
     const rule = this.add(selector, state, atRuleParams, {
       selectorsAdd,
-      atRule: atRuleType,
+      atRuleType,
     });
 
     if (opts.addStyles) {
