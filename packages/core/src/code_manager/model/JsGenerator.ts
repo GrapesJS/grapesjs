@@ -80,7 +80,7 @@ export default class JsGenerator extends Model {
 
         code += `
           var props = ${JSON.stringify(mapType.props)};
-          var ids = Object.keys(props).map(function(id) { return '#'+id }).join(',');
+          var ids = Object.keys(props).map(function(id) { return '[id=' + JSON.stringify(id) + ']' }).join(',');
           var els = document.querySelectorAll(ids);
           for (var i = 0, len = els.length; i < len; i++) {
             var el = els[i];
@@ -88,9 +88,10 @@ export default class JsGenerator extends Model {
           }`;
       } else {
         // Deprecated
-        const ids = '#' + mapType.ids.join(', #');
+        // Not all ids are valid after `#`, eg. the ones starting with a number
+        const ids = mapType.ids.map((id) => `[id=${JSON.stringify(id)}]`).join(', ');
         code += `
-          var items = document.querySelectorAll('${ids}');
+          var items = document.querySelectorAll(${JSON.stringify(ids)});
           for (var i = 0, len = items.length; i < len; i++) {
             (function(){\n${mapType.code}\n}.bind(items[i]))();
           }`;
