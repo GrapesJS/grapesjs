@@ -114,6 +114,23 @@ describe('ParserCss', () => {
       var result = [['test4', 'test5:hover:not(.active.some-class)']];
       expect(parseSelector(str).result).toEqual(result);
     });
+
+    test('Keep commas inside of parentheses, brackets and strings', () => {
+      expect(parseSelector('.nav:is(.a, .b, .c)')).toEqual({ result: [], add: ['.nav:is(.a, .b, .c)'] });
+      expect(parseSelector('.test1, .x:not(:is(.a, .b), .c) .y, .test2')).toEqual({
+        result: [['test1'], ['test2']],
+        add: ['.x:not(:is(.a, .b), .c) .y'],
+      });
+      expect(parseSelector(".test1, [data-a=\"1,.b,2)\"], [data-b='\\',.c,']")).toEqual({
+        result: [['test1']],
+        add: ['[data-a="1,.b,2)"]', "[data-b='\\',.c,']"],
+      });
+    });
+  });
+
+  test('Parse rule with a selector list in a pseudo-class', () => {
+    const str = '.nav:is(.a, .b, .c) { color: red }';
+    expect(obj.parse(str)).toEqual([{ selectors: [], selectorsAdd: '.nav:is(.a, .b, .c)', style: { color: 'red' } }]);
   });
 
   test('Parse simple rule', () => {
