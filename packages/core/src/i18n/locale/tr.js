@@ -1,8 +1,33 @@
+const traitInputAttr = { placeholder: 'örn. Buraya metin' };
+
 export default {
   assetManager: {
     addButton: 'Görsel Ekle',
+    inputPlh: 'http://ornek.com/gorsel.jpg',
     modalTitle: 'Görsel Seçin',
     uploadTitle: 'Dosya yüklemek için buraya sürükleyin veya tıklayın',
+  },
+  canvas: {
+    frameTitle: 'Editör tuvali',
+  },
+  domComponents: {
+    names: {
+      '': 'Kutu',
+      wrapper: 'Gövde',
+      text: 'Metin',
+      comment: 'Yorum',
+      image: 'Görsel',
+      video: 'Video',
+      label: 'Etiket',
+      link: 'Bağlantı',
+      map: 'Harita',
+      tfoot: 'Tablo altlığı',
+      tbody: 'Tablo gövdesi',
+      thead: 'Tablo başlığı',
+      table: 'Tablo',
+      row: 'Tablo satırı',
+      cell: 'Tablo hücresi',
+    },
   },
   deviceManager: {
     device: 'Cihaz',
@@ -31,10 +56,16 @@ export default {
     selected: 'Seçili',
     emptyState: '- DURUM -',
     label: 'Sınıflar',
+    states: {
+      hover: 'Üzerine gelme',
+      active: 'Tıklama',
+      'nth-of-type(2n)': 'Çift/Tek',
+    },
   },
   styleManager: {
     empty: 'Stilini düzenlemek istediğiniz öğeyi seçiniz',
     layer: 'Katman',
+    fileButton: 'Görseller',
     sectors: {
       general: 'Genel',
       layout: 'Düzen',
@@ -113,8 +144,8 @@ export default {
       'transform-rotate-x': 'Yatay Yönlendirme',
       'transform-rotate-y': 'Dikey Yönlendirme',
       'transform-rotate-z': 'Hacimsel Yönlendirme',
-      'transform-scale-x': 'Dikey Oran',
-      'transform-scale-y': 'Yatay Oran',
+      'transform-scale-x': 'Yatay Oran',
+      'transform-scale-y': 'Dikey Oran',
       'transform-scale-z': 'Hacimsel Oran',
       'flex-direction': 'Flex Yönü',
       'flex-wrap': 'Flex Kesme',
@@ -127,6 +158,29 @@ export default {
       'flex-shrink': 'Flex Küçülme',
       'align-self': 'Kendini Hizala',
       'background-color': 'Arkaplan Rengi',
+      'margin-top-sub': 'Üst',
+      'margin-right-sub': 'Sağ',
+      'margin-bottom-sub': 'Alt',
+      'margin-left-sub': 'Sol',
+      'padding-top-sub': 'Üst',
+      'padding-right-sub': 'Sağ',
+      'padding-bottom-sub': 'Alt',
+      'padding-left-sub': 'Sol',
+      'border-width-sub': 'Kalınlık',
+      'border-style-sub': 'Stil',
+      'border-color-sub': 'Renk',
+      'border-top-left-radius-sub': 'Sol Üst',
+      'border-top-right-radius-sub': 'Sağ Üst',
+      'border-bottom-right-radius-sub': 'Sağ Alt',
+      'border-bottom-left-radius-sub': 'Sol Alt',
+      'transition-property-sub': 'Özellik',
+      'transition-duration-sub': 'Süre',
+      'transition-timing-function-sub': 'Zamanlama',
+      'background-image-sub': 'Görsel',
+      'background-repeat-sub': 'Tekrar',
+      'background-position-sub': 'Konum',
+      'background-attachment-sub': 'Sabitleme',
+      'background-size-sub': 'Boyut',
     },
   },
   traitManager: {
@@ -134,8 +188,21 @@ export default {
     label: 'Bileşen Özellikleri',
     traits: {
       labels: {},
-      attributes: {},
-      options: {},
+      attributes: {
+        id: traitInputAttr,
+        alt: traitInputAttr,
+        title: traitInputAttr,
+        href: { placeholder: 'örn. https://google.com' },
+      },
+      options: {
+        target: {
+          false: 'Bu pencere',
+          _blank: 'Yeni pencere',
+        },
+      },
     },
+  },
+  storageManager: {
+    recover: 'Kaydedilmemiş değişiklikleri geri yüklemek istiyor musunuz?',
   },
 };
