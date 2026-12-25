@@ -316,6 +316,19 @@ describe('Css Composer', () => {
         });
       });
 
+      test('Create rules with different at-rule types and the same params', () => {
+        const selector = '.class1';
+        const atRuleParams = '(min-width: 480px)';
+        ['media', 'container', 'supports'].forEach((atRuleType, i) => {
+          const style = { order: `${i}` };
+          const rule = obj.setRule(selector, style, { atRuleType, atRuleParams });
+          expect(rule.getAtRule()).toEqual(`@${atRuleType} ${atRuleParams}`);
+          expect(rule.getStyle()).toEqual(style);
+          expect(obj.getRule(selector, { atRuleType, atRuleParams })).toBe(rule);
+        });
+        expect(obj.getAll().length).toEqual(3);
+      });
+
       test('Create different rules', () => {
         const toTest = [
           { selector: '.class1:hover', style: { color: '#111' } },
