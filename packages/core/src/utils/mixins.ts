@@ -297,7 +297,9 @@ export const buildBase64UrlFromSvg = (svg: string) => {
     let base64Str = '';
 
     if (hasWin()) {
-      base64Str = window.btoa(svg);
+      // `btoa` accepts only one byte per character, so pass the UTF-8 bytes
+      const bytes = encodeURIComponent(svg).replace(/%(..)/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      base64Str = window.btoa(bytes);
     } else if (typeof Buffer !== 'undefined') {
       base64Str = Buffer.from(svg, 'utf8').toString('base64');
     }
