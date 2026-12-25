@@ -24,11 +24,12 @@
  * @module UndoManager
  */
 import UndoManager from '../utils/backbone-undo';
-import { isArray, isBoolean, isEmpty, unique, times } from 'underscore';
+import { has, isArray, isBoolean, pick, unique, times } from 'underscore';
 import { Module } from '../abstract';
 import EditorModel from '../editor/model/Editor';
 import defConfig, { UndoManagerConfig } from './config';
 import { EditorEvents } from '../editor/types';
+import { ObjectAny } from '../common';
 
 export enum UndoManagerEvents {
   addBefore = 'um:add:before',
@@ -46,7 +47,7 @@ const hasSkip = (opts: any) => opts.avoidStore || opts.noUndo || opts.partial;
 
 const getChanged = (obj: any) => Object.keys(obj.changedAttributes());
 
-const changedMap = new WeakMap();
+const changedMap = new WeakMap<any, { before: ObjectAny; keys: string[] }>();
 
 export default class UndoManagerModule extends Module<UndoManagerConfig & { name?: string; _disable?: boolean }> {
   beforeCache?: any;
@@ -78,11 +79,13 @@ export default class UndoManagerModule extends Module<UndoManagerConfig & { name
         return false;
       },
       on(object: any, v: any, opts: any) {
-        let before = changedMap.get(object);
-        if (!before) {
-          before = object.previousAttributes();
-          changedMap.set(object, before);
+        let changes = changedMap.get(object);
+        if (!changes) {
+          changes = { before: object.previousAttributes(), keys: [] };
+          changedMap.set(object, changes);
         }
+        // Keys of skipped changes are undone and redone with the next record
+        changes.keys = unique([...changes.keys, ...getChanged(object)]);
         const opt = opts || v || {};
 
         if (opt.noUndo) {
@@ -94,15 +97,23 @@ export default class UndoManagerModule extends Module<UndoManagerConfig & { name
         if (hasSkip(opt)) {
           return;
         } else {
-          const after = object.toJSON({ fromUndo });
+          const { before, keys } = changes;
+          const after = object.attributes;
           const result = {
             object,
-            before,
-            after,
+            before: pick(before, keys),
+            after: pick(after, keys),
+            // Keys the change added or removed, unset on undo or redo
+            options: {
+              unsetData: {
+                before: keys.filter((key) => !has(before, key)),
+                after: keys.filter((key) => !has(after, key)),
+              },
+            },
           };
           changedMap.delete(object);
           // Skip undo in case of empty changes
-          if (isEmpty(after)) return;
+          if (!keys.length) return;
 
           return result;
         }
