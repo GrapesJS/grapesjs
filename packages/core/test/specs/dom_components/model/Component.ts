@@ -10,6 +10,7 @@ import Components from '../../../../src/dom_components/model/Components';
 import Selector from '../../../../src/selector_manager/model/Selector';
 import Editor from '../../../../src/editor/model/Editor';
 import { CSS_BG_STR } from '../../parser/model/ParserCss';
+import { setupTestEditor } from '../../../common';
 const $ = Backbone.$;
 
 let obj: Component;
@@ -1126,5 +1127,67 @@ describe('Components', () => {
     expect(rules.at(3).selectorsToString()).toBe(`#${newId}`);
     expect(rules.at(4).selectorsToString()).toBe(`#${newId}:hover`);
     expect(rules.at(5).selectorsToString()).toBe(`#${newIdB}`);
+  });
+
+  describe('forceClass', () => {
+    beforeEach(() => {
+      em = new Editor({ avoidInlineStyle: false, forceClass: true });
+      em.Pages.onLoad();
+    });
+
+    // Create a component without adding it, to know its `cid` in advance
+    const createBox = () => {
+      const { model: Default } = em.Components.getType('default')!;
+      return new Default({ style: { color: 'blue' } }, { em }) as Component;
+    };
+
+    test('Move the inline style to a class named as the component cid', () => {
+      const box = createBox();
+      em.getWrapper()!.append(box);
+
+      expect(box.getClasses()).toEqual([box.cid]);
+      expect(box.getStyle({ inline: true })).toEqual({});
+      expect(em.Css.getClassRule(box.cid)?.getStyle()).toEqual({ color: 'blue' });
+    });
+
+    test('Keep the rule of an existing class named as the component cid', () => {
+      const box = createBox();
+      const name = box.cid;
+      const stored = em.getWrapper()!.append(`<p class="${name}">Stored</p>`)[0];
+      em.Css.setClassRule(name, { color: 'red' });
+      em.getWrapper()!.append(box);
+
+      expect(stored.getClasses()).toEqual([name]);
+      expect(em.Css.getClassRule(name)?.getStyle()).toEqual({ color: 'red' });
+      expect(box.getClasses()).toEqual([`${name}-2`]);
+      expect(em.Css.getClassRule(`${name}-2`)?.getStyle()).toEqual({ color: 'blue' });
+    });
+
+    test('Reuse the same class on redo', () => {
+      const { em, um, cmpRoot } = setupTestEditor({
+        withCanvas: true,
+        config: { avoidInlineStyle: false, forceClass: true },
+      });
+      const box = cmpRoot.append({ tagName: 'section', style: { color: 'blue' } })[0];
+      const name = box.cid;
+
+      um.undo();
+      expect(cmpRoot.components().length).toBe(0);
+      expect(em.Css.getClassRule(name)).toBeFalsy();
+
+      um.redo();
+      expect(cmpRoot.components().at(0).getClasses()).toEqual([name]);
+      expect(em.Css.getClassRule(name)?.getStyle()).toEqual({ color: 'blue' });
+      em.destroyAll();
+    });
+
+    test('Skip all the class names already in use', () => {
+      const box = createBox();
+      const name = box.cid;
+      em.Selectors.add([`.${name}`, `.${name}-2`] as any);
+      em.getWrapper()!.append(box);
+
+      expect(box.getClasses()).toEqual([`${name}-3`]);
+    });
   });
 });

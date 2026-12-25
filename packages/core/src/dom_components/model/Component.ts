@@ -308,6 +308,11 @@ export default class Component extends StyleableModel<ComponentProperties> {
   __hasUm?: boolean;
   __symbReady?: boolean;
   /**
+   * Class created from the inline style of the component (`forceClass` option)
+   * @private
+   */
+  __forcedClass?: string;
+  /**
    * @private
    * @ts-ignore */
   collection!: Components;
