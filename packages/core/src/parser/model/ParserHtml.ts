@@ -147,7 +147,7 @@ export default class ParserHtml {
    */
   parseClass(str: string) {
     const result = [];
-    const cls = str.split(' ');
+    const cls = str.split(/[ \t\n\f\r]+/);
 
     for (let i = 0, len = cls.length; i < len; i++) {
       const cl = cls[i].trim();

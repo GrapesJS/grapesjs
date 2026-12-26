@@ -140,6 +140,12 @@ describe('ParserHtml', () => {
     expect(obj.parseClass(str)).toEqual(result);
   });
 
+  test('Parse class string separated by new lines and tabs', () => {
+    const str = '\n\ttest1\n\ttest2\ttest3\r\ntest-4\n';
+    const result = ['test1', 'test2', 'test3', 'test-4'];
+    expect(obj.parseClass(str)).toEqual(result);
+  });
+
   test('Style attribute is isolated', () => {
     const str = '<div id="test1" style="color:black; width:100px; --test:value;"></div>';
     const result = [
@@ -165,6 +171,12 @@ describe('ParserHtml', () => {
         classes: ['test2', 'test3', 'test4'],
       },
     ];
+    expect(obj.parse(str).html).toEqual(result);
+  });
+
+  test('Class attribute on multiple lines', () => {
+    const str = '<div class="test1\n\ttest2\n\ttest3"></div>';
+    const result = [{ tagName: 'div', classes: ['test1', 'test2', 'test3'] }];
     expect(obj.parse(str).html).toEqual(result);
   });
 
