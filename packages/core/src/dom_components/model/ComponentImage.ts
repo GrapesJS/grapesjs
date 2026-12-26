@@ -114,7 +114,8 @@ export default class ComponentImage extends Component {
     const obj = super.toJSON(opts);
     const { attributes } = obj;
 
-    if (attributes && obj.src === attributes.src) {
+    // The UndoManager restores the props from this object, so it needs `src` as well
+    if (!opts?.fromUndo && attributes && obj.src === attributes.src) {
       delete obj.src;
     }
 

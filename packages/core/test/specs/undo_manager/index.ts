@@ -88,6 +88,25 @@ describe('Undo Manager', () => {
       expect(comp.get('content')).toBe('test2');
     });
 
+    test('Modify the src of an image component', () => {
+      const cmp = wrapper.append({ type: 'image', src: 'original' })[0];
+      um.clear();
+
+      // The view keeps the attribute in sync with the prop
+      cmp.set({ src: 'replacement' });
+      cmp.addAttributes({ src: 'replacement' });
+      const html = editor.getHtml();
+      expect(html).toContain('src="replacement"');
+
+      um.undo();
+      expect(cmp.get('src')).toBe('original');
+      um.redo();
+      expect(cmp.get('src')).toBe('replacement');
+      expect(cmp.getAttributes().src).toBe('replacement');
+      expect(editor.getHtml()).toBe(html);
+      expect(cmp.toJSON().src).toBeUndefined();
+    });
+
     test('Modify component style (StyleManager)', () => {
       const comp = wrapper.append('<div></div>')[0];
 
