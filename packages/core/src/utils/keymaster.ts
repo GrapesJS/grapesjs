@@ -198,8 +198,9 @@ function assignKey(key, scope, method) {
   }
 }
 
-// unbind all handlers for given key in current scope
-function unbindKey(key, scope) {
+// unbind all handlers for given key in current scope, or only the ones using the
+// given method
+function unbindKey(key, scope, method) {
   var multipleKeys,
     keys,
     mods = [],
@@ -227,8 +228,8 @@ function unbindKey(key, scope) {
     }
     for (i = 0; i < _handlers[key].length; i++) {
       obj = _handlers[key][i];
-      // only clear handlers if correct scope and mods match
-      if (obj.scope === scope && compareArray(obj.mods, mods)) {
+      // only clear handlers if correct scope, mods and method (if passed) match
+      if (obj.scope === scope && compareArray(obj.mods, mods) && (!method || obj.method === method)) {
         _handlers[key][i] = {};
       }
     }
