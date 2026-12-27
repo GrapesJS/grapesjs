@@ -61,6 +61,51 @@ describe('Keymaps', () => {
       expect(called).toEqual(1);
     });
 
+    describe('Same keys used more than once', () => {
+      const pressCtrlA = () =>
+        document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 65, which: 65, ctrlKey: true }));
+
+      beforeEach(() => {
+        em.setEditing(0);
+      });
+
+      test('Removing a keymap keeps the others with the same keys', () => {
+        const removed = jest.fn();
+        const kept = jest.fn();
+        obj.add('removed', 'ctrl+a', removed);
+        obj.add('kept', 'ctrl+a', kept);
+        obj.remove('removed');
+        pressCtrlA();
+
+        expect(removed).not.toHaveBeenCalled();
+        expect(kept).toHaveBeenCalledTimes(1);
+      });
+
+      test('Destroying an editor keeps the keymaps of the other one', () => {
+        const other = new Editor({ keymaps: { defaults: [] } });
+        const handler = jest.fn();
+        const handlerOther = jest.fn();
+        obj.add('test', 'ctrl+a', handler);
+        other.Keymaps.add('test', 'ctrl+a', handlerOther);
+        other.destroy();
+        pressCtrlA();
+
+        expect(handler).toHaveBeenCalledTimes(1);
+        expect(handlerOther).not.toHaveBeenCalled();
+      });
+
+      test('Adding a keymap with an existing id replaces its handler', () => {
+        const old = jest.fn();
+        const updated = jest.fn();
+        obj.add('test', 'ctrl+a', old);
+        obj.add('test', 'ctrl+a', updated);
+        pressCtrlA();
+
+        expect(old).not.toHaveBeenCalled();
+        expect(updated).toHaveBeenCalledTimes(1);
+      });
+    });
+
     describe('Prevent option', () => {
       const dispatchKey = (props = {}) => {
         const keyboardEvent = new KeyboardEvent('keydown', {

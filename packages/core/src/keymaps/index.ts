@@ -49,11 +49,13 @@ hasWin() && keymaster.init(window);
 export default class KeymapsModule extends Module<KeymapsConfig & { name?: string }> {
   keymaster: any = keymaster;
   keymaps: Record<string, Keymap>;
+  private listeners: Record<string, (e: any, h: any) => void>;
   events = KeymapsEvents;
 
   constructor(em: EditorModel) {
     super(em, 'Keymaps', defConfig());
     this.keymaps = {};
+    this.listeners = {};
   }
 
   onLoad() {
@@ -104,29 +106,27 @@ export default class KeymapsModule extends Module<KeymapsConfig & { name?: strin
     const pk = this.keymaps[id];
     pk && this.remove(id);
     this.keymaps[id] = keymap;
-    keymaster(
-      keys,
-      (e: any, h: any) => {
-        // It's safer putting handlers resolution inside the callback
-        const cmd = em.Commands;
-        const editor = em.getEditor();
-        const opt = { event: e, h };
-        const handlerRes = isString(handler) ? cmd.get(handler) : handler;
-        const ableTorun = !em.isEditing() && !em.Canvas.isInputFocused();
-        if (ableTorun || opts.force) {
-          // Prevent as soon as possible, the default action of the key has to be
-          // avoided even if the handler is missing or throws.
-          opts.prevent && preventDefault(e);
-          isFunction(handlerRes) ? handlerRes(editor, 0, opt) : cmd.runCommand(handlerRes, opt);
-          const args = [id, h.shortcut, e];
-          // @ts-ignore
-          em.trigger(events.emit, ...args);
-          // @ts-ignore
-          em.trigger(`${events.emitId}${id}`, ...args);
-        }
-      },
-      undefined,
-    );
+    const listener = (e: any, h: any) => {
+      // It's safer putting handlers resolution inside the callback
+      const cmd = em.Commands;
+      const editor = em.getEditor();
+      const opt = { event: e, h };
+      const handlerRes = isString(handler) ? cmd.get(handler) : handler;
+      const ableTorun = !em.isEditing() && !em.Canvas.isInputFocused();
+      if (ableTorun || opts.force) {
+        // Prevent as soon as possible, the default action of the key has to be
+        // avoided even if the handler is missing or throws.
+        opts.prevent && preventDefault(e);
+        isFunction(handlerRes) ? handlerRes(editor, 0, opt) : cmd.runCommand(handlerRes, opt);
+        const args = [id, h.shortcut, e];
+        // @ts-ignore
+        em.trigger(events.emit, ...args);
+        // @ts-ignore
+        em.trigger(`${events.emitId}${id}`, ...args);
+      }
+    };
+    this.listeners[id] = listener;
+    keymaster(keys, listener, undefined);
     em.trigger(events.add, keymap);
     return keymap;
   }
@@ -167,10 +167,13 @@ export default class KeymapsModule extends Module<KeymapsConfig & { name?: strin
     const keymap = this.get(id);
 
     if (keymap) {
+      const listener = this.listeners[id];
       delete this.keymaps[id];
+      delete this.listeners[id];
       keymap.keys.split(', ').forEach((k) => {
+        // The registry is shared between editors, so unbind only this keymap.
         // @ts-ignore
-        keymaster.unbind(k.trim());
+        keymaster.unbind(k.trim(), undefined, listener);
       });
       em?.trigger(events.remove, keymap);
       return keymap;
