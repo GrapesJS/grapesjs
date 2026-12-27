@@ -1,39 +1,42 @@
-const traitInputAttr = { placeholder: 'ví dụ: chữ ở đây' };
+const traitInputAttr = { placeholder: 'ví dụ: Nhập văn bản' };
 
 export default {
   assetManager: {
     addButton: 'Thêm ảnh',
     inputPlh: 'http://path/to/the/image.jpg',
     modalTitle: 'Chọn ảnh',
-    uploadTitle: 'Kéo thả file vào đây hoặc click để upload',
+    uploadTitle: 'Kéo thả tệp vào đây hoặc nhấp để tải lên',
   },
   // Here just as a reference, GrapesJS core doesn't contain any block,
   // so this should be omitted from other local files
   blockManager: {
     labels: {
-      // 'block-id': 'Nhãn khố',
+      // 'block-id': 'Nhãn khối',
     },
     categories: {
       // 'category-id': 'Nhãn nhóm',
     },
   },
+  canvas: {
+    frameTitle: 'Khung soạn thảo',
+  },
   domComponents: {
     names: {
       '': 'Box',
       wrapper: 'Body',
-      text: 'Text',
+      text: 'Văn bản',
       comment: 'Bình luận',
       image: 'Hình ảnh',
       video: 'Video',
       label: 'Nhãn',
       link: 'Liên kết',
-      map: 'Sơ đồ',
-      tfoot: 'Chân bảng biểu',
-      tbody: 'Thân bảng biểu',
-      thead: 'Đầu bảng biểu',
-      table: 'Bảng biểu',
-      row: 'Dòng',
-      cell: 'Ô',
+      map: 'Bản đồ',
+      tfoot: 'Chân bảng',
+      tbody: 'Thân bảng',
+      thead: 'Đầu bảng',
+      table: 'Bảng',
+      row: 'Hàng của bảng',
+      cell: 'Ô của bảng',
     },
   },
   deviceManager: {
@@ -48,14 +51,14 @@ export default {
   panels: {
     buttons: {
       titles: {
-        preview: 'Xem thử',
+        preview: 'Xem trước',
         fullscreen: 'Toàn màn hình',
         'sw-visibility': 'Xem thành phần',
         'export-template': 'Xem mã',
-        'open-sm': 'Mở trình soạn thảo style',
-        'open-tm': 'Thiết lập',
-        'open-layers': 'Mở trình soạn thảo lớp',
-        'open-blocks': 'Mở khối',
+        'open-sm': 'Mở trình quản lý kiểu',
+        'open-tm': 'Cài đặt',
+        'open-layers': 'Mở trình quản lý lớp',
+        'open-blocks': 'Mở danh sách khối',
       },
     },
   },
@@ -70,7 +73,7 @@ export default {
     },
   },
   styleManager: {
-    empty: 'Chọn 1 phần tử trước khi sử dụng quản lý style',
+    empty: 'Chọn một phần tử trước khi dùng trình quản lý kiểu',
     layer: 'Lớp',
     fileButton: 'Hình ảnh',
     sectors: {
@@ -78,7 +81,7 @@ export default {
       layout: 'Bố cục',
       typography: 'Kiểu chữ',
       decorations: 'Trang trí',
-      extra: 'Extra',
+      extra: 'Khác',
       flex: 'Flex',
       dimension: 'Kích thước',
     },
@@ -92,37 +95,37 @@ export default {
       'box-shadow-h': 'X',
       'box-shadow-v': 'Y',
       'box-shadow-blur': 'Mờ',
-      'box-shadow-spread': 'Spread',
+      'box-shadow-spread': 'Độ lan',
       'box-shadow-color': 'Màu',
       'box-shadow-type': 'Loại',
-      'margin-top-sub': 'Đầu',
+      'margin-top-sub': 'Trên',
       'margin-right-sub': 'Phải',
       'margin-bottom-sub': 'Dưới',
       'margin-left-sub': 'Trái',
-      'padding-top-sub': 'Đầu',
+      'padding-top-sub': 'Trên',
       'padding-right-sub': 'Phải',
       'padding-bottom-sub': 'Dưới',
       'padding-left-sub': 'Trái',
-      'border-width-sub': 'Rộng',
-      'border-style-sub': 'Phong cách',
+      'border-width-sub': 'Độ rộng',
+      'border-style-sub': 'Kiểu',
       'border-color-sub': 'Màu',
-      'border-top-left-radius-sub': 'Trên góc trái',
-      'border-top-right-radius-sub': 'Trên góc phải',
-      'border-bottom-right-radius-sub': 'Dưới góc phải',
-      'border-bottom-left-radius-sub': 'Dưới góc trái',
-      'transform-rotate-x': 'Rotate X',
-      'transform-rotate-y': 'Rotate Y',
-      'transform-rotate-z': 'Rotate Z',
-      'transform-scale-x': 'Scale X',
-      'transform-scale-y': 'Scale Y',
-      'transform-scale-z': 'Scale Z',
+      'border-top-left-radius-sub': 'Trên bên trái',
+      'border-top-right-radius-sub': 'Trên bên phải',
+      'border-bottom-right-radius-sub': 'Dưới bên phải',
+      'border-bottom-left-radius-sub': 'Dưới bên trái',
+      'transform-rotate-x': 'Xoay X',
+      'transform-rotate-y': 'Xoay Y',
+      'transform-rotate-z': 'Xoay Z',
+      'transform-scale-x': 'Tỷ lệ X',
+      'transform-scale-y': 'Tỷ lệ Y',
+      'transform-scale-z': 'Tỷ lệ Z',
       'transition-property-sub': 'Thuộc tính',
-      'transition-duration-sub': 'Duration',
-      'transition-timing-function-sub': 'Timing',
+      'transition-duration-sub': 'Thời lượng',
+      'transition-timing-function-sub': 'Nhịp chuyển',
       'background-image-sub': 'Hình ảnh',
       'background-repeat-sub': 'Lặp lại',
       'background-position-sub': 'Vị trí',
-      'background-attachment-sub': 'Đính kèm',
+      'background-attachment-sub': 'Cách cuộn',
       'background-size-sub': 'Kích thước',
     },
     // Translate options in style properties
@@ -134,8 +137,11 @@ export default {
     // }
   },
   traitManager: {
-    empty: 'Chọn 1 thành phần trước khi sử dụng bộ quản lý lưu vết',
-    label: 'Thiết lập thành phần',
+    empty: 'Chọn một phần tử trước khi dùng trình quản lý thuộc tính',
+    label: 'Cài đặt thành phần',
+    categories: {
+      // categoryId: 'Nhãn nhóm',
+    },
     traits: {
       // The core library generates the name by their `name` property
       labels: {
@@ -149,7 +155,7 @@ export default {
         id: traitInputAttr,
         alt: traitInputAttr,
         title: traitInputAttr,
-        href: { placeholder: 'Ví dụ: https://google.com' },
+        href: { placeholder: 'ví dụ: https://google.com' },
       },
       // In a trait like select, these are used to translate option names
       options: {
