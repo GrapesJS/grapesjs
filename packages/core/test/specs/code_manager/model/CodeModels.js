@@ -4,6 +4,7 @@ import DomComponents from 'dom_components';
 import Component from 'dom_components/model/Component';
 import Editor from 'editor/model/Editor';
 import CssComposer from 'css_composer';
+import CssRule from 'css_composer/model/CssRule';
 
 let comp;
 let dcomp;
@@ -351,6 +352,34 @@ describe('CssGenerator', () => {
       { key: '@media (min-width: 480px)', value: 1 },
       { key: '@media (min-width: 768px)', value: 3 },
       { key: '@media (min-width: 1020ch)', value: 4 },
+    ]);
+  });
+
+  test.each([
+    ['@media (width >= 640px)', '@media (width >= 1024px)'],
+    ['@media (width>640px)', '@media (width>1024px)'],
+    ['@media (640px <= width)', '@media (1024px <= width)'],
+    ['@media (640px < width < 900px)', '@media (1024px < width < 1200px)'],
+    ['@media (min-width: 640px)', '@media (width >= 1024px)'],
+    ['@container (width > 640px)', '@container (width > 1024px)'],
+    // Maximum width
+    ['@media (width <= 1024px)', '@media (width <= 640px)'],
+    ['@media (1024px >= width)', '@media (640px >= width)'],
+  ])('The media objects with the range syntax are correctly sorted: %s, %s', (first, second) => {
+    const result = [
+      { key: first, value: 1 },
+      { key: second, value: 2 },
+    ];
+    expect(obj.sortMediaObject({ [first]: 1, [second]: 2 })).toEqual(result);
+    expect(obj.sortMediaObject({ [second]: 2, [first]: 1 })).toEqual(result);
+  });
+
+  test('Rules with the range syntax are correctly sorted', () => {
+    const rules = ['(width >= 1024px)', '', '(width >= 640px)'].map((mediaText) => new CssRule({ mediaText }));
+    expect(rules.sort(obj.sortRules).map((rule) => rule.get('mediaText'))).toEqual([
+      '',
+      '(width >= 640px)',
+      '(width >= 1024px)',
     ]);
   });
 });
