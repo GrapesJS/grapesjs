@@ -14,6 +14,11 @@ export const getMediaLength = (mediaQuery: string) => {
   return !length ? '' : length[0];
 };
 
+/**
+ * Check if the query has a minimum width, eg. `(min-width: 640px)`, `(width >= 640px)` or `(640px <= width)`
+ */
+const hasMinWidth = (query: string) => /min-width|width\s*>|<=?\s*width/.test(query);
+
 export type CssGeneratorBuildOptions = {
   /**
    * Return an array of CssRules instead of the CSS string.
@@ -249,7 +254,7 @@ export default class CssGenerator extends Model {
     const itemsArr: { key: string; value: CssRule[] }[] = [];
     each(items, (value, key) => itemsArr.push({ key, value }));
     return itemsArr.sort((a, b) => {
-      const isMobFirst = [a.key, b.key].every((mquery) => mquery.indexOf('min-width') !== -1);
+      const isMobFirst = [a.key, b.key].every(hasMinWidth);
       const left = isMobFirst ? a.key : b.key;
       const right = isMobFirst ? b.key : a.key;
       return this.getQueryLength(left) - this.getQueryLength(right);
@@ -258,7 +263,7 @@ export default class CssGenerator extends Model {
 
   sortRules(a: CssRule, b: CssRule) {
     const getKey = (rule: CssRule) => rule.get('mediaText') || '';
-    const isMobFirst = [getKey(a), getKey(b)].every((q) => q.indexOf('min-width') !== -1);
+    const isMobFirst = [getKey(a), getKey(b)].every(hasMinWidth);
     const left = isMobFirst ? getKey(a) : getKey(b);
     const right = isMobFirst ? getKey(b) : getKey(a);
     return this.getQueryLength(left) - this.getQueryLength(right);
