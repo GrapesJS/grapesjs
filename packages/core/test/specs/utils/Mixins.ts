@@ -1,4 +1,4 @@
-import { buildBase64UrlFromSvg, getUnitFromValue } from '../../../src/utils/mixins';
+import { appendStyles, buildBase64UrlFromSvg, getUnitFromValue } from '../../../src/utils/mixins';
 
 describe('.buildBase64UrlFromSvg', () => {
   it('returns original when a none svg is provided', () => {
@@ -40,5 +40,24 @@ describe('.getUnitFromValue', () => {
     expect(getUnitFromValue('50.50%')).toEqual('%');
     expect(getUnitFromValue('.5em')).toEqual('em');
     expect(getUnitFromValue('10.0px')).toEqual('px');
+  });
+});
+
+describe('.appendStyles', () => {
+  beforeEach(() => {
+    document.head.innerHTML = '<title>Test</title>';
+  });
+
+  it('applies unique and prepand options to every style in an array', () => {
+    const styles = ['https://example.com/one.css', 'https://example.com/two.css'];
+
+    appendStyles(styles, { unique: true, prepand: true });
+    appendStyles(styles, { unique: true, prepand: true });
+
+    const hrefs = Array.from(document.head.querySelectorAll('link')).map((link) =>
+      link.getAttribute('href')
+    );
+    expect(hrefs).toEqual(styles);
+    expect(document.head.children[2].tagName).toBe('TITLE');
   });
 });

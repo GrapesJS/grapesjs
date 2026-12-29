@@ -96,24 +96,23 @@ export const getUiClass = (em: EditorModel, defCls: string) => {
  */
 const appendStyles = (styles: {}, opts: { unique?: boolean; prepand?: boolean } = {}) => {
   const stls = isArray(styles) ? [...styles] : [styles];
-
-  if (stls.length) {
-    const href = stls.shift();
-
-    if (href && (!opts.unique || !document.querySelector(`link[href="${href}"]`))) {
       const { head } = document;
+    // When prepending, insert each stylesheet before the element that was
+    // originally first in <head>, so the given order is preserved.
+    const referenceNode = opts.prepand ? head.firstChild : null;
+
+  for (const href of stls) {
+    if (href && (!opts.unique || !document.querySelector(`link[href="${href}"]`))) {
       const link = document.createElement('link');
       link.href = href;
       link.rel = 'stylesheet';
 
       if (opts.prepand) {
-        head.insertBefore(link, head.firstChild);
+        head.insertBefore(link, referenceNode);
       } else {
         head.appendChild(link);
       }
     }
-
-    appendStyles(stls);
   }
 };
 
