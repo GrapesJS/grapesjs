@@ -159,7 +159,7 @@ const shallowDiff = (objOrig: ObjectAny, objNew: ObjectAny) => {
 };
 
 const getUnitFromValue = (value: any) => {
-  return value.replace(parseFloat(value), '');
+  return value.replace(/^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i, '');
 };
 
 const upFirst = (value: string) => value[0].toUpperCase() + value.toLowerCase().slice(1);

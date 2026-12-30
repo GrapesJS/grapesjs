@@ -22,7 +22,7 @@ export default class PropertyStackView extends PropertyCompositeView {
     const iconPlus = icons?.plus || '+';
     return `
       <div class="${pfx}field ${pfx}stack">
-        <button type="button" id="${pfx}add" data-add-layer>
+        <button type="button" class="${pfx}add" data-add-layer>
           ${iconPlus}
         </button>
         <div data-layers-wrapper></div>

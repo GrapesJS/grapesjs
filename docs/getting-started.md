@@ -470,7 +470,7 @@ editor.Commands.add('show-styles', {
 In the Style Manager definition, we use `buildProps` to create common properties from [available built-in objects](modules/Style-manager.html#built-in-properties). Then, in `properties`, we can override those objects, identified by their `property` name (e.g., by passing another `name` to change the label). As you can see from the `custom-prop` example, it's a matter of defining the CSS `property` and the input `type`. For a more complete example of how to use Style Manager properties, see the [webpage preset demo](https://github.com/GrapesJS/grapesjs/blob/gh-pages/demo.html#L1000).
 
 ::: tip
-Check the [Style Manager API](api/panels.html) to see how to update sectors and properties dynamically.
+Check the [Style Manager API](api/style_manager.html) to see how to update sectors and properties dynamically.
 :::
 
 <!--

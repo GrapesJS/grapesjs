@@ -32,18 +32,18 @@ export default class LayerView extends View<Layer> {
 
     return `
       <div class="${pfx}label-wrp">
-        <div id="${pfx}move" class="${ppfx}no-touch-actions" data-move-layer>
+        <div class="${pfx}move ${ppfx}no-touch-actions" data-move-layer>
           ${iconMove}
         </div>
-        <div id="${pfx}label" data-label></div>
-        <div id="${pfx}preview-box" class="${pfx}layer-preview" style="display: none" data-preview-box>
-          <div id="${pfx}preview" class="${pfx}layer-preview-cnt" data-preview></div>
+        <div class="${pfx}label" data-label></div>
+        <div class="${pfx}layer-preview" style="display: none" data-preview-box>
+          <div class="${pfx}layer-preview-cnt" data-preview></div>
         </div>
-        <div id="${pfx}close-layer" class="${pfx}btn-close" data-close-layer>
+        <div class="${pfx}btn-close ${pfx}close-layer" data-close-layer>
           ${iconClose}
         </div>
       </div>
-      <div id="${pfx}inputs" data-properties></div>
+      <div data-properties></div>
     `;
   }
 

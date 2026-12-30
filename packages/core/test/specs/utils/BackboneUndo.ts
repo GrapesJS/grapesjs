@@ -254,6 +254,29 @@ describe('Backbone Undo', () => {
     expect(model.toJSON()).toEqual({ t: 4 });
   });
 
+  test('undoes and redoes the whole stack when the pointer is in the middle of it', () => {
+    const model = new Backbone.Model();
+    const manager = createManager({ track: true, register: model });
+    ['a', 'b', 'c', 'd'].forEach((key) => {
+      model.set(key, 1);
+      jest.runOnlyPendingTimers();
+    });
+
+    manager.undo();
+    manager.undoAll();
+    expect(model.toJSON()).toEqual({});
+    expect(manager.stack.pointer).toBe(-1);
+    expect(manager.isAvailable('undo')).toBe(false);
+
+    manager.redo();
+    manager.redo();
+    manager.undo();
+    manager.redoAll();
+    expect(model.toJSON()).toEqual({ a: 1, b: 1, c: 1, d: 1 });
+    expect(manager.stack.pointer).toBe(3);
+    expect(manager.isAvailable('redo')).toBe(false);
+  });
+
   test('groups changes within one turn and keeps changes in later turns separate', () => {
     const model = new Backbone.Model({ t: 1 });
     const collection = new Backbone.Collection([{ a: 3 }]);

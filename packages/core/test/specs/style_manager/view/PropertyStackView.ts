@@ -59,7 +59,14 @@ describe('PropertyStackView', () => {
     expect(fixtures.querySelector('.property')).toBeTruthy();
     expect(prop.querySelector('.label')).toBeTruthy();
     expect(prop.querySelector('.field')).toBeTruthy();
-    expect(prop.querySelector('#add')).toBeTruthy();
+    expect(prop.querySelector('[data-add-layer]')).toBeTruthy();
+  });
+
+  test('Layers and properties repeat no id', () => {
+    model.addLayer({});
+    model.addLayer({});
+    expect(view.el.querySelectorAll('[data-move-layer]').length).toBe(2);
+    expect(view.el.querySelectorAll('[id]').length).toBe(0);
   });
 
   test('Layers rendered', () => {

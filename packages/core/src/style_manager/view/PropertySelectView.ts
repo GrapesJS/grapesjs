@@ -3,10 +3,10 @@ import PropertyView from './PropertyView';
 
 export default class PropertySelectView extends PropertyView {
   templateInput() {
-    const { pfx, ppfx } = this;
+    const { ppfx } = this;
     return `
       <div class="${ppfx}field ${ppfx}select">
-        <span id="${pfx}input-holder"></span>
+        <span data-input-holder></span>
         <div class="${ppfx}sel-arrow">
           <div class="${ppfx}d-s-arrow"></div>
         </div>
@@ -25,7 +25,6 @@ export default class PropertySelectView extends PropertyView {
   }
 
   onRender() {
-    const { pfx } = this;
     const model = this.model as PropertySelect;
     const options = model.getOptions();
 
@@ -41,7 +40,7 @@ export default class PropertySelectView extends PropertyView {
         optionsRes.push(`<option value="${value}" ${styleAttr}>${name}</option>`);
       });
 
-      const inputH = this.el.querySelector(`#${pfx}input-holder`)!;
+      const inputH = this.el.querySelector('[data-input-holder]')!;
       inputH.innerHTML = `<select>${optionsRes.join('')}</select>`;
       this.input = inputH.firstChild as HTMLInputElement;
     }

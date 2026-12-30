@@ -17,17 +17,17 @@ export default class PropertyFileView extends PropertyView {
 
     return `
       <div class="${pfx}field ${pfx}file">
-        <div id='${pfx}input-holder'>
+        <div data-input-holder>
           <div class="${pfx}btn-c">
-            <button class="${pfx}btn" id="${pfx}images" type="button" data-open-assets>
+            <button class="${pfx}btn" type="button" data-open-assets>
               ${em.t('styleManager.fileButton')}
             </button>
           </div>
           <div style="clear:both;"></div>
         </div>
-        <div id="${pfx}preview-box" class="${pfx}preview-file" data-preview-box>
-          <div id="${pfx}preview-file" class="${pfx}preview-file-cnt" data-preview></div>
-          <div id="${pfx}close" class="${pfx}preview-file-close" data-clear-asset>${iconClose}</div>
+        <div class="${pfx}preview-file" data-preview-box>
+          <div class="${pfx}preview-file-cnt" data-preview></div>
+          <div class="${pfx}preview-file-close" data-clear-asset>${iconClose}</div>
         </div>
       </div>
     `;

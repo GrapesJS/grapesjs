@@ -909,6 +909,55 @@ describe('Collection component', () => {
       expect(secondGrandchild.get('name')).toBe('user2');
       expect(secondGrandchild.getAttributes()['name']).toBe('user2');
     });
+
+    test('Loads a stored symbol containing a collection', () => {
+      const [header] = wrapper.append({
+        tagName: 'header',
+        components: [
+          {
+            type: DataCollectionType,
+            components: {
+              type: DataCollectionItemType,
+              components: {
+                tagName: 'a',
+                attributes: {
+                  title: {
+                    type: DataVariableType,
+                    variableType: DataCollectionStateType.currentItem,
+                    collectionId: 'symbol_collection',
+                    path: 'user',
+                  },
+                },
+              },
+            },
+            dataResolver: {
+              collectionId: 'symbol_collection',
+              dataSource: {
+                type: DataVariableType,
+                path: 'my_data_source_id',
+              },
+            },
+          },
+        ],
+      });
+      const main = editor.Components.addSymbol(header)!;
+      const projectData: ProjectData = JSON.parse(JSON.stringify(editor.getProjectData()));
+
+      editor.loadProjectData(projectData);
+
+      const [loadedMain] = editor.Components.getSymbols();
+      const loadedHeader = editor.getComponents().models.find((cmp) => cmp.get('tagName') === 'header')!;
+      const getLinks = (cmp: Component) =>
+        cmp
+          .components()
+          .at(0)
+          .components()
+          .map((item) => item.components().at(0));
+      expect(loadedMain.getId()).toBe(main.getId());
+      expect(getLinks(loadedMain).map((link) => link.getAttributes().title)).toEqual(['user1', 'user2', 'user3']);
+      expect(getLinks(loadedHeader)).toHaveLength(3);
+      expect(editor.Components.getSymbolInfo(loadedHeader).main).toBe(loadedMain);
+    });
   });
 
   describe('Configuration options', () => {

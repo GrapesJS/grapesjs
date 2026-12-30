@@ -111,7 +111,7 @@ export interface AssetManagerConfig {
    */
   beforeUpload?: (files: any) => void | false;
   /**
-   * Toggles visiblity of assets url input
+   * Toggles visibility of assets url input
    * @default true
    */
   showUrlInput?: boolean;

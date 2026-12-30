@@ -51,6 +51,7 @@ const getComponentsFromDefs = (
   items: ReturnType<Components['parseString']>,
   all: ReturnType<ComponentManager['allById']> = {},
   opts: any = {},
+  parent?: Component,
 ) => {
   opts.visitedCmps = opts.visitedCmps || {};
   const { visitedCmps } = opts;
@@ -72,6 +73,12 @@ const getComponentsFromDefs = (
           result = all[id] as any;
           const { onAttributes, onStyle } = updateOptions;
           const component = result as unknown as Component;
+          // Detach before updating children, which might now contain the old parent.
+          if (component.parent() !== parent) {
+            component.collection?.remove(component, { ...opts, temporary: true });
+            // Keep child resets tracked by undo while the component is detached.
+            component.__postAdd({ recursive: true });
+          }
           const htmlImportOpts = { ...opts, parsedImportSource: 'html' as const };
           tagName && component.set({ tagName }, { ...htmlImportOpts, silent: true });
 
@@ -99,7 +106,7 @@ const getComponentsFromDefs = (
     const cmp = isFunction(result.components) ? (result as unknown as Component) : null;
 
     if (components) {
-      const newComponents = getComponentsFromDefs(components, all, opts);
+      const newComponents = getComponentsFromDefs(components, all, opts, cmp || undefined);
 
       if (cmp) {
         cmp.components().reset(newComponents, opts);
@@ -168,7 +175,7 @@ Component> {
     const allByID = domc?.allById() || {};
     const parsed = this.parseString(input, { ...opts, cloneRules: true });
     const fromDefOpts = { skipViewUpdate: true, ...opts };
-    const newCmps = getComponentsFromDefs(parsed, allByID, fromDefOpts);
+    const newCmps = getComponentsFromDefs(parsed, allByID, fromDefOpts, parent);
     Components.cloneCssRules(em, fromDefOpts.visitedCmps);
 
     this.reset(newCmps, opts as any);

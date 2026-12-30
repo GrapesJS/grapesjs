@@ -73,14 +73,17 @@ export const removeElementNodes = (root: ParsedNodeMeta, tagName: string) => {
   return removed;
 };
 
+// Browsers read the scheme in any case, after spaces and control characters, and skip tabs and newlines in it.
+const javascriptUrl = new RegExp(`^[\\x00-\\x20]*${'javascript:'.split('').join('[\\t\\n\\r]*')}`, 'i');
+
 export const sanitizeNode = (node: ParsedNodeMeta, opts: HTMLParserOptions) => {
   const attrs = node.attributes || {};
   const cleanAttrs: Record<string, string> = {};
 
   each(attrs, (value, name) => {
     const attrValue = `${value}`;
-    const isUnsafeAttr = !opts.allowUnsafeAttr && name.startsWith('on');
-    const isUnsafeValue = !opts.allowUnsafeAttrValue && attrValue.startsWith('javascript:');
+    const isUnsafeAttr = !opts.allowUnsafeAttr && /^on/i.test(name);
+    const isUnsafeValue = !opts.allowUnsafeAttrValue && javascriptUrl.test(attrValue);
 
     if (!isUnsafeAttr && !isUnsafeValue) {
       cleanAttrs[name] = attrValue;
