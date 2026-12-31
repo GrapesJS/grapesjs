@@ -2097,9 +2097,12 @@ export default class Component extends StyleableModel<ComponentProperties> {
     list[id] = this;
     this.ccid = id;
 
-    // Update the style selector name
-    const selector = this._getStyleSelector({ id: idPrev });
-    selector && selector.set({ name: id, label: id });
+    // Update the selector name in the rules of all devices and states
+    this.em?.Css.getAll().forEach((rule) => {
+      rule.getSelectors().forEach((selector) => {
+        selector.isId() && selector.get('name') === idPrev && selector.set({ name: id, label: id });
+      });
+    });
   }
 
   static typeExtends = new Set<string>();
@@ -2167,7 +2170,9 @@ export default class Component extends StyleableModel<ComponentProperties> {
       const nextId = Component.getIncrementId(id, list);
 
       if (samePage || !keepIdsCrossPages) {
-        model.setId(nextId);
+        // The current ID, with its styles, belongs to another component
+        model.setId(nextId, { idUpdate: true });
+        model.ccid = nextId;
       } else {
         model.set({ id: nextId });
       }

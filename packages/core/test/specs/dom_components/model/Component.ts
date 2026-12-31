@@ -739,6 +739,60 @@ describe('Component', () => {
     expect(comp1.getId()).toEqual(comp1Id);
   });
 
+  describe('Component styles after an ID update', () => {
+    const mediaText = '(max-width: 480px)';
+
+    beforeEach(() => {
+      em.getConfig().mediaCondition = 'max-width';
+      em.Devices.add({ id: 'tablet', name: 'Tablet', width: '770px', widthMedia: '992px' });
+    });
+
+    test.each(['', 'tablet'])('keeps the rules of all devices and states with device "%s" selected', (device) => {
+      const cmp = em.getWrapper()!.append('<div id="old">Comp</div>')[0];
+      em.Css.setIdRule('old', { color: 'red' }, { mediaText: '' });
+      em.Css.setIdRule('old', { color: 'green' }, { mediaText: '', state: 'hover' });
+      em.Css.setIdRule('old', { color: 'blue' }, { mediaText });
+      em.set({ device });
+
+      cmp.setId('new');
+
+      expect(em.Css.getAll().map((rule) => rule.toCSS())).toEqual([
+        '#new{color:red;}',
+        '#new:hover{color:green;}',
+        `@media ${mediaText}{#new{color:blue;}}`,
+      ]);
+    });
+
+    test.each([
+      ['another device', { mediaText }],
+      ['a state', { mediaText: '', state: 'hover' }],
+    ])('keeps the styles defined only for %s', (_, opts) => {
+      const cmp = em.getWrapper()!.append('<div id="old">Comp</div>')[0];
+      em.Css.setIdRule('old', { color: 'blue' }, opts);
+
+      cmp.setId('new');
+
+      expect(em.Css.getIdRule('new', opts)?.getStyle()).toEqual({ color: 'blue' });
+      expect(em.Css.getIdRule('old', opts)).toBeFalsy();
+    });
+
+    test.each(['', 'tablet'])('keeps the rule of the other component on ID collision with device "%s"', (device) => {
+      const wrapper = em.getWrapper()!;
+      const cmp1 = wrapper.append('<div id="test">Comp 1</div>')[0];
+      cmp1.remove();
+      const cmp2 = wrapper.append('<div id="test">Comp 2</div>')[0];
+      em.Css.setIdRule('test', { color: 'red' }, { mediaText: '' });
+      em.set({ device });
+
+      wrapper.append(cmp1);
+
+      expect([cmp1.getId(), cmp2.getId()]).toEqual(['test-2', 'test']);
+      expect(em.Components.getById('test')).toBe(cmp2);
+      expect(em.Components.getById('test-2')).toBe(cmp1);
+      expect(em.Css.getAll().map((rule) => rule.toCSS())).toEqual(['#test{color:red;}']);
+    });
+  });
+
   test('Ensure duplicated component clones also the rules', () => {
     const idName = 'test';
     const cmp = dcomp.addComponent(`
