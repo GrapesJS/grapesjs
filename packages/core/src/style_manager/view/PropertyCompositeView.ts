@@ -22,6 +22,12 @@ export default class PropertyCompositeView extends PropertyView {
 
   onValueChange() {}
 
+  /**
+   * The value is shown by the inputs of the inner properties
+   * @private
+   */
+  __setValueInput() {}
+
   onRender() {
     const model = this.model as PropertyComposite;
     const props = model.get('properties')!;
