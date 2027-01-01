@@ -89,6 +89,29 @@ describe('PropertyNumberView', () => {
     expect(view.model.get('value')).toEqual(123);
   });
 
+  // [typed value, expected number, expected unit], the unit of a new model is 'px'
+  const numbersWithUnit: [string, number, string][] = [
+    ['1.5em', 1.5, 'em'],
+    ['.5em', 0.5, 'em'],
+    ['-.5em', -0.5, 'em'],
+    ['1.50em', 1.5, 'em'],
+    ['2.0em', 2, 'em'],
+    ['1,5em', 1.5, 'em'],
+    ['1e2em', 100, 'em'],
+    ['.5%', 0.5, '%'],
+  ];
+
+  test.each(numbersWithUnit)('Keep the unit on input change with "%s"', (input, value, unit) => {
+    view.inputInst.inputEl.val(input).trigger('change');
+    expect(model.get('value')).toEqual(value);
+    expect(model.get('unit')).toEqual(unit);
+  });
+
+  test.each(numbersWithUnit)('Keep the unit of the style value "%s"', (style, value, unit) => {
+    model.upValue(style, { noTarget: true });
+    expect(model.getFullValue()).toEqual(`${value}${unit}`);
+  });
+
   test('Update model on unit change', () => {
     view.inputInst.unitEl.value = units[1];
     view.inputInst.handleUnitChange({ stopPropagation() {} });
