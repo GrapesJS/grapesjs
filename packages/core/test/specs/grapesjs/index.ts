@@ -407,6 +407,24 @@ describe('GrapesJS', () => {
       );
     });
 
+    test('Round-trip nested selectors and grouping rules without losing sibling rules', () => {
+      config.components = '<div class="foo active"><p class="bar active"></p></div>';
+      config.protectedCss = '';
+      const editor = grapesjs.init(config);
+      const css =
+        '.foo{color:blue;&.active{color:red;}.active{color:green;}&:hover{opacity:0.5;}' +
+        '@media (min-width: 500px){color:orange;@supports (display: grid){display:grid;}}}' +
+        '.bar{color:black;}';
+
+      editor.setStyle(css);
+      expect(editor.getCss()).toEqual('.foo{color:blue;}.bar{color:black;}');
+      const exported = editor.getCss({ withNested: true });
+      expect(exported).toEqual(css);
+
+      editor.setStyle(exported);
+      expect(editor.getCss({ withNested: true })).toEqual(css);
+    });
+
     test('Nested css rules option from config optsCss', () => {
       config.components = '<div class="foo"></div>';
       config.optsCss = { withNested: true };
