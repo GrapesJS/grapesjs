@@ -425,6 +425,15 @@ describe('GrapesJS', () => {
       expect(editor.getCss({ withNested: true })).toEqual(css);
     });
 
+    test('Preserve declaration priority and source order across nested rules', () => {
+      config.components = '<div class="foo"></div>';
+      config.protectedCss = '';
+      const editor = grapesjs.init(config);
+      editor.setStyle('.foo{color:red !important;opacity:0.1;&{opacity:0.5;}color:blue;opacity:1;}');
+
+      expect(editor.getCss({ withNested: true })).toEqual('.foo{color:red !important;&{opacity:0.5;}opacity:1;}');
+    });
+
     test('Nested css rules option from config optsCss', () => {
       config.components = '<div class="foo"></div>';
       config.optsCss = { withNested: true };

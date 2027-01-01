@@ -104,8 +104,16 @@ export const parseStyle = (node: CSSRule, style: Record<string, string> = {}) =>
 
   for (var i = 0, len = stl.length; i < len; i++) {
     const propName = stl[i];
-    const propValue = stl.getPropertyValue(propName);
     const important = stl.getPropertyPriority(propName);
+    const previous = style[propName];
+
+    if (typeof previous === 'string') {
+      if (!important && previous.endsWith(' !important')) continue;
+      // Reinsert the winning declaration after any intervening nested rules.
+      delete style[propName];
+    }
+
+    const propValue = stl.getPropertyValue(propName);
     style[propName] = `${propValue}${important ? ` !${important}` : ''}`;
   }
 
