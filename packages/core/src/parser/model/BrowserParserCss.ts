@@ -93,16 +93,27 @@ export const parseSelector = (str = '') => {
 /**
  * Parse style declarations of the node.
  * @param {CSSRule} node
+ * @param {Object} style Declarations collected for the current block
  * @return {Object}
  */
-export const parseStyle = (node: CSSStyleRule) => {
-  const stl = node.style;
-  const style: Record<string, string> = {};
+export const parseStyle = (node: CSSRule, style: Record<string, string> = {}) => {
+  const stl = (node as CSSStyleRule).style;
+
+  // Grouping rules like @media have cssRules but no declarations of their own.
+  if (!stl) return style;
 
   for (var i = 0, len = stl.length; i < len; i++) {
     const propName = stl[i];
-    const propValue = stl.getPropertyValue(propName);
     const important = stl.getPropertyPriority(propName);
+    const previous = style[propName];
+
+    if (typeof previous === 'string') {
+      if (!important && previous.endsWith(' !important')) continue;
+      // Reinsert the winning declaration after any intervening nested rules.
+      delete style[propName];
+    }
+
+    const propValue = stl.getPropertyValue(propName);
     style[propName] = `${propValue}${important ? ` !${important}` : ''}`;
   }
 
@@ -113,21 +124,22 @@ const getNestedRuleKey = (node: CSSRule) => {
   const selectorText = (node as CSSStyleRule).selectorText?.trim();
 
   if (selectorText) {
-    // CSSOM serializes nested relative selectors with the implied nesting
-    // selector inserted (eg. `& .child`), while the nested style object keeps
-    // only the original nested key (eg. `.child`).
-    return selectorText.replace(/^&(?:\s+)?/, '').trim();
+    // Drop the implied `& ` in `& .child`, but keep `&.active`, `&:hover` and `&`.
+    return selectorText.replace(/^&\s+/, '');
   }
 
   const { cssText = '' } = node;
+  if (!cssText.startsWith('@')) return '';
+
   const blockIndex = cssText.indexOf('{');
 
   return blockIndex >= 0 ? cssText.slice(0, blockIndex).trim() : '';
 };
 
 export const parseRuleStyle = (node: CSSStyleRule | CSSRule) => {
-  const style = parseStyle(node as CSSStyleRule) as Record<string, any>;
-  const nestedNodes = (node as CSSStyleRule).cssRules || [];
+  const style: Record<string, any> = parseStyle(node);
+  const nestedNodes = (node as CSSStyleRule).cssRules;
+  if (!nestedNodes) return style;
 
   // Nested CSS rules stay attached to the parent declaration block in the
   // parsed output, eg. `{ color: 'green', '.child': { color: 'red' } }`.
@@ -135,9 +147,12 @@ export const parseRuleStyle = (node: CSSStyleRule | CSSRule) => {
     const nestedNode = nestedNodes[i];
     const nestedKey = getNestedRuleKey(nestedNode);
 
-    if (!nestedKey) continue;
-
-    style[nestedKey] = parseRuleStyle(nestedNode);
+    if (nestedKey) {
+      style[nestedKey] = parseRuleStyle(nestedNode);
+    } else {
+      // CSSNestedDeclarations belong to the enclosing block, not a new rule.
+      parseStyle(nestedNode, style);
+    }
   }
 
   return style;

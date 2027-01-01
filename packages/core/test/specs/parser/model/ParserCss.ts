@@ -255,6 +255,61 @@ describe('ParserCss', () => {
     ]);
   });
 
+  test.each(['&.active { color: red } .active { color: blue }', '.active { color: blue } &.active { color: red }'])(
+    'Keep parent and descendant selectors distinct: %s',
+    (nested) => {
+      const str = `.foo { ${nested} &:hover { color: green } & { opacity: 0.5 } } .bar { color: black }`;
+      expect(obj.parse(str)).toEqual([
+        {
+          selectors: ['foo'],
+          style: {
+            '&.active': { color: 'red' },
+            '.active': { color: 'blue' },
+            '&:hover': { color: 'green' },
+            '&': { opacity: '0.5' },
+          },
+        },
+        { selectors: ['bar'], style: { color: 'black' } },
+      ]);
+    },
+  );
+
+  test('Parse declarations and selectors inside nested grouping rules', () => {
+    const str = `.foo {
+      color: blue;
+      @media (min-width: 500px) {
+        color: red !important;
+        .child { opacity: 0.5 }
+        display: flex;
+      }
+      @supports (display: grid) {
+        display: grid;
+        &.active { color: orange }
+      }
+      background-color: white;
+    }
+    .bar { color: green }`;
+    expect(obj.parse(str, { throwOnError: true })).toEqual([
+      {
+        selectors: ['foo'],
+        style: {
+          color: 'blue',
+          '@media (min-width: 500px)': {
+            color: 'red !important',
+            '.child': { opacity: '0.5' },
+            display: 'flex',
+          },
+          '@supports (display: grid)': {
+            display: 'grid',
+            '&.active': { color: 'orange' },
+          },
+          'background-color': 'white',
+        },
+      },
+      { selectors: ['bar'], style: { color: 'green' } },
+    ]);
+  });
+
   test('Parse nested selector rules inside media query', () => {
     const str = `@media (max-width: 992px) {
       .foo {
