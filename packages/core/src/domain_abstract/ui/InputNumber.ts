@@ -1,5 +1,6 @@
 import { bindAll, indexOf, isUndefined } from 'underscore';
 import { off, on } from '../../utils/dom';
+import { getUnitFromValue } from '../../utils/mixins';
 import Input from './Input';
 
 export default class InputNumber extends Input {
@@ -257,11 +258,10 @@ export default class InputNumber extends Input {
           unit = '';
           force = 1;
         } else {
-          var valCopy = val + '';
-          val += ''; // Make it suitable for replace
-          val = parseFloat(val.replace(',', '.'));
+          var valCopy = `${val}`.replace(',', '.');
+          val = parseFloat(valCopy);
           val = !isNaN(val) ? val : defValue;
-          var uN = valCopy.replace(val, '');
+          var uN = getUnitFromValue(valCopy);
           // Check if exists as unit
           if (indexOf(units, uN) >= 0) unit = uN;
         }
