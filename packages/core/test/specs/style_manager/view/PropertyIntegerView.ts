@@ -100,6 +100,13 @@ describe('PropertyNumberView', () => {
     expect(view.getInputEl().value).toEqual(intValue);
   });
 
+  test('Keep the value on render', () => {
+    model.upValue(`${intValue}em`);
+    view.render();
+    expect(view.getInputEl().value).toEqual(intValue);
+    expect(view.inputInst.unitEl.value).toEqual('em');
+  });
+
   describe('Init property', () => {
     beforeEach(() => {
       component = new Component({}, compOpts);

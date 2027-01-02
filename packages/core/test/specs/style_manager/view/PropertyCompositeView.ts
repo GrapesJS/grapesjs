@@ -80,4 +80,12 @@ describe('PropertyCompositeView', () => {
   test('Input value is empty', () => {
     expect(model.getFullValue()).toEqual('0 val2');
   });
+
+  test('Inputs keep their own value on render', () => {
+    model.getProperty('subprop1')!.upValue('test');
+    model.getProperty('subprop2')!.upValue('5px');
+    view.render();
+    const values = Array.from(view.el.querySelectorAll('input')).map((input) => input.value);
+    expect(values).toEqual(['test', '5']);
+  });
 });

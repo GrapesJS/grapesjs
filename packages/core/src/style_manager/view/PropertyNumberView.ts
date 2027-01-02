@@ -24,6 +24,8 @@ export default class PropertyNumberView extends PropertyView {
       const { input } = model as any;
       input.ppfx = ppfx;
       input.render();
+      // The input is a new element, without the value of the model
+      input.handleModelChange();
       const fields = el.querySelector(`.${ppfx}fields`)!;
       fields.appendChild(input.el);
       this.input = input.inputEl.get(0);
